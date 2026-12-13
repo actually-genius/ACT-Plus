@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adobe Connect HTML5 Meeting Room</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      #container {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        background: #f5f5f5;
+        color: #2c2c2c;
+        overflow: hidden;
+      }
+      .actionBar--test1 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 44px;
+        padding: 0 12px;
+        background: #ffffff;
+        border-bottom: 1px solid #d5d5d5;
+      }
+      .leftPane--test1,
+      .centrePane--test1,
+      .rightPane--test1 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .stageRoot {
+        position: relative;
+        width: 100%;
+        height: calc(100vh - 44px);
+      }
+      .layoutBar--test1 {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 84px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 6px;
+        background: #ffffff;
+        border: 1px solid #d5d5d5;
+        z-index: 5;
+      }
+      .layoutName--test1 {
+        padding: 4px 6px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .pod--test1,
+      .pod--test2,
+      .pod--test3,
+      .pod--test4 {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        border: 1px solid #cccccc;
+        box-sizing: border-box;
+      }
+      .podPrimaryBar--test1 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 10px;
+        background: #eaeaea;
+        border-bottom: 1px solid #d5d5d5;
+      }
+      .podTitle--test1 {
+        margin: 0;
+        font-size: 13px;
+      }
+      .podControls--test1 {
+        display: flex;
+        gap: 4px;
+      }
+      .podContent--test1 {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: auto;
+      }
+      .chatContentArea--test1 {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px;
+      }
+      .chatIndividualMessage--test1 {
+        margin-bottom: 8px;
+      }
+      .chatIndividualMessageContentWrapperDiv--test1 {
+        padding: 6px 10px;
+        border-radius: 6px;
+      }
+      .chatComposeArea--test1 {
+        padding: 6px 8px;
+        border-top: 1px solid #e1e1e1;
+      }
+      .childContainerDiv--test1 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .typingArea--test1 {
+        flex: 1;
+        resize: none;
+      }
+      .connectCurtain--test1[hidden],
+      .spectrum-Underlay[hidden],
+      .spectrum-Popover[hidden] {
+        display: none !important;
+      }
+      .connectCurtain--test1 {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(240, 240, 240, 0.96);
+        z-index: 40;
+      }
+      .spectrum-Underlay {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.35);
+        z-index: 50;
+      }
+      .spectrum-Dialog {
+        background: #ffffff;
+        padding: 18px;
+        min-width: 320px;
+        border-radius: 8px;
+      }
+      .spectrum-Popover {
+        position: fixed;
+        top: 52px;
+        right: 16px;
+        background: #ffffff;
+        border: 1px solid #d5d5d5;
+        z-index: 45;
+      }
+      .wbShapesContainer--test1 {
+        width: 100%;
+        height: 140px;
+        display: block;
+      }
+    </style>
+  </head>
+  <body class="client">
+    <div id="container" class="spectrum spectrum--light react-spectrum-provider">
+      <!-- Top Action Bar -->
+      <header class="actionBar--test1" role="toolbar" aria-label="Meeting Toolbar">
+        <div class="leftPane--test1">
+          <div class="brandIcon--test1" style="width: 32px;">
+            <img class="roomLogoImage--test1" src="" alt="Room Logo" width="32" height="20" />
+          </div>
+          <button
+            type="button"
+            class="spectrum-ActionButton centrePaneMeetingDropDownButton--test1"
+            aria-label="Meeting Menu"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6" fill="currentColor" />
+            </svg>
+            <span>Weekly Sync</span>
+          </button>
+          <button
+            type="button"
+            class="spectrum-ActionButton centrePaneMeetingDropDownButton--test1"
+            aria-label="Connection Status"
+            title="Connection Status"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="2" y="10" width="3" height="4" fill="currentColor" />
+              <rect x="7" y="6" width="3" height="8" fill="currentColor" />
+              <rect x="12" y="2" width="3" height="12" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="centrePane--test1">
+          <div class="centrePaneMeetingDropDown--test1">
+            <button
+              type="button"
+              id="micButton"
+              class="spectrum-ActionButton centrePaneAudioDropDownBtn--test1"
+              aria-label="Mute My Microphone"
+              aria-pressed="true"
+            >
+              <svg class="ActiveIcon--test1" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="6" y="2" width="4" height="8" rx="2" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+          <div class="centrePaneMeetingDropDown--test1">
+            <button
+              type="button"
+              id="cameraButton"
+              class="spectrum-ActionButton centrePaneMeetingDropDownButton--test1"
+              aria-label="Start My Webcam"
+              aria-pressed="false"
+            >
+              <svg class="InactiveIcon--test1" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="2" y="4" width="9" height="8" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+          <div class="centrePaneMeetingDropDown--test1">
+            <button
+              type="button"
+              id="shareScreenButton"
+              class="spectrum-ActionButton centrePaneMeetingDropDownButton--test1"
+              aria-label="Share Screen"
+              aria-pressed="false"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="2" y="3" width="12" height="9" fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="centrePaneMeetingDropDown--test1">
+            <button
+              type="button"
+              id="raiseHandButton"
+              class="spectrum-ActionButton centrePaneMeetingDropDownButtonUserStatus--test1"
+              aria-label="Raise Hand"
+              aria-pressed="false"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 2v9M5 4v7M11 4v7" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="rightPane--test1">
+          <button type="button" id="toggleCurtainBtn" class="spectrum-ActionButton">
+            Toggle Waiting Screen
+          </button>
+          <button type="button" id="toggleDialogBtn" class="spectrum-ActionButton">
+            Toggle Modal
+          </button>
+          <button type="button" id="togglePopoverBtn" class="spectrum-ActionButton">
+            Toggle Menu
+          </button>
+          <button
+            type="button"
+            class="spectrum-ActionButton centrePaneMeetingDropDownButton--test1"
+            aria-label="Help"
+            title="Help"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="stageRoot">
+        <!-- Layout Switcher Sidebar -->
+        <aside class="layoutBar--test1" aria-label="Layouts">
+          <div class="layoutName--test1 layoutNameCurrent--test1">
+            <div class="podOutline--test1">Sharing</div>
+          </div>
+          <div class="layoutName--test1">
+            <div class="podOutline--test1">Discussion</div>
+          </div>
+          <div class="layoutName--test1">
+            <div class="podOutline--test1">Collaboration</div>
+          </div>
+        </aside>
+
+        <!-- Share Pod (PDF Canvas + Converted PPTX Iframe) -->
+        <section id="connectPod3" class="pod--test3" style="top: 1%; left: 1%; width: 58%; height: 55%; z-index: 2;">
+          <div class="podPrimaryBar--test1">
+            <h2 class="podTitle--test1">Share</h2>
+            <div class="podControls--test1">
+              <button type="button" id="toggle-fullscreen" aria-label="Toggle Fullscreen" aria-pressed="false">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" stroke="currentColor" fill="none" />
+                </svg>
+              </button>
+              <button type="button" class="btnMore--test1" aria-label="Pod Options">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <circle cx="3" cy="7" r="1.2" fill="currentColor" />
+                  <circle cx="7" cy="7" r="1.2" fill="currentColor" />
+                  <circle cx="11" cy="7" r="1.2" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="podContent--test1">
+            <div class="shareContent--test1">
+              <div id="pdf-viewer" class="pdfLoaderScreen--test1">
+                <canvas class="canvasSingleHTMLPDF" width="320" height="140"></canvas>
+              </div>
+              <div class="pptLoaderScreen--test1">
+                <iframe
+                  id="slideFrame"
+                  title="Converted Slide"
+                  src="./slide-embed.html"
+                  width="320"
+                  height="160"
+                ></iframe>
+              </div>
+              <button type="button" id="protectedShareBtn" aria-label="Mute Slide Audio">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <polygon points="2,5 6,5 10,2 10,12 6,9 2,9" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+            <div class="contentPodBottomBar--test1" style="background: rgb(255, 255, 255);">
+              <div class="pageControls--test1">1 / 12</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Standalone Whiteboard Pod (SVG + Canvas + Draft.js + Color Picker) -->
+        <section id="connectPod4" class="pod--test4" style="top: 58%; left: 1%; width: 58%; height: 40%; z-index: 2;">
+          <div class="podPrimaryBar--test1">
+            <h2 class="podTitle--test1">Whiteboard</h2>
+            <div class="podControls--test1">
+              <button type="button" class="btnMore--test1" aria-label="Whiteboard Options">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <circle cx="3" cy="7" r="1.2" fill="currentColor" />
+                  <circle cx="7" cy="7" r="1.2" fill="currentColor" />
+                  <circle cx="11" cy="7" r="1.2" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="podContent--test1">
+            <div class="whiteboardWrapper--test1">
+              <div class="colorPicker--test1" role="toolbar" aria-label="Whiteboard Tools">
+                <button
+                  type="button"
+                  id="pencilIconsvg"
+                  class="colorPickerButton--test1 WhiteBoardPenSelectedCls-1"
+                  aria-label="Pencil Tool"
+                >
+                  Pen
+                </button>
+                <button type="button" class="colorPickerButton--test1" aria-label="Text Tool">
+                  Text
+                </button>
+              </div>
+              <div class="wbShapesWrapper--test1">
+                <svg class="wbShapesContainer--test1" viewBox="0 0 400 140" width="400" height="140">
+                  <rect x="0" y="0" width="400" height="140" fill="#ffffff" />
+                  <path d="M 24 96 Q 110 24 220 84 T 360 44" stroke="#111111" stroke-width="3" fill="none" />
+                  <circle cx="120" cy="60" r="18" stroke="#dc2626" stroke-width="2" fill="none" />
+                </svg>
+              </div>
+              <div class="wbEnable--test1">
+                <canvas id="wbCanvas" width="400" height="90"></canvas>
+              </div>
+              <div class="wbSelectionComponent--test1">
+                <div class="wbDragHandleComponent--test1"></div>
+                <div class="wbResizer--test1"></div>
+              </div>
+              <div class="wbTextEditor--test1">
+                <div class="DraftEditor-root">
+                  <div class="public-DraftEditor-content" contenteditable="true">
+                    Architecture notes on whiteboard
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Attendees Pod -->
+        <section id="connectPod2" class="pod--test2" style="top: 1%; left: 60%; width: 32%; height: 42%; z-index: 2;">
+          <div class="podPrimaryBar--test1">
+            <h2 class="podTitle--test1">Attendees (2)</h2>
+            <div class="podControls--test1">
+              <button type="button" class="btnMore--test1" aria-label="Attendee Options">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <circle cx="7" cy="7" r="2" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="podContent--test1">
+            <div id="attendeePodContainerDiv" class="attendee---test1">
+              <div id="attendeeVirtualGrid" class="ReactVirtualized__Grid">
+                <div class="customAccordionHeader--test1">Hosts (1)</div>
+                <div class="attendeeItemContainer1--test1 attendeeItem--test1">
+                  <span id="attendeeItemUserNameSpan-1" class="attendeeUserName--test1" style="border-bottom: 1px solid #999999;" aria-label="Sara Ahmadi (You)">
+                    Sara Ahmadi (You)
+                  </span>
+                </div>
+                <div class="customAccordionHeader--test1">Participants (1)</div>
+                <div class="attendeeItemContainer2--test1 attendeeItem--test1">
+                  <span class="attendeeUserName--test1">Ali Rezaei</span>
+                  <span class="UsRaiseHandAttendeePod18Cls-1" title="Raised Hand">
+                    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M7 2v10" stroke="currentColor" />
+                    </svg>
+                  </span>
+                  <span class="UsAgreeAttendeePod18Cls-1" title="Agree">
+                    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M2 7l3 3 7-7" stroke="currentColor" fill="none" />
+                    </svg>
+                  </span>
+                  <span class="UsStepAwayAttendeePod18Cls-1" title="Step Away">
+                    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                      <circle cx="7" cy="7" r="4" stroke="currentColor" fill="none" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Chat Pod -->
+        <section id="connectPod1" class="pod--test1" style="top: 45%; left: 60%; width: 32%; height: 53%; z-index: 2;">
+          <div class="podPrimaryBar--test1">
+            <h2 class="podTitle--test1">Chat</h2>
+            <div class="podControls--test1">
+              <button type="button" class="btnMore--test1" aria-label="Chat Options">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <circle cx="7" cy="7" r="2" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div id="chatPod" class="podContent--test1 chatPod--test1">
+            <div id="chatTabBar" class="chatTabBar--test1">
+              <div id="ChatTabList" role="tablist">
+                <button type="button" class="chatTab--test1" role="tab" aria-selected="true">
+                  <span class="DisplayNameSelected--test1">Everyone</span>
+                </button>
+                <button type="button" class="chatTab--test1" role="tab" aria-selected="false">
+                  <span>Hosts</span>
+                  <span class="chatNewMessageNotification--test1">1</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="chatContentAreaContainer">
+              <div id="chatContentArea" class="chatContentArea--test1">
+                <div class="contentAreaDate--test1">Today</div>
+
+                <div class="chatIndividualMessage--test1" data-msg-id="m1">
+                  <div
+                    class="chatIndividualMessageContentWrapperDiv--test1"
+                    style="background-color: rgb(232, 240, 254);"
+                  >
+                    <div class="chatMessageSender--test1">Ali Rezaei</div>
+                    <div class="chatMessageTime--test1">10:02 AM</div>
+                    <div class="chatIndividualMessageContent--test1">
+                      Welcome everyone to the architecture sync!
+                    </div>
+                  </div>
+                </div>
+
+                <div class="chatIndividualMessage--test1" data-msg-id="m2">
+                  <div
+                    class="chatIndividualMessageContentWrapperDiv--test1"
+                    style="background-color: rgb(243, 232, 255);"
+                  >
+                    <div class="chatMessageSender--test1">Sara Ahmadi</div>
+                    <div class="chatMessageTime--test1">10:03 AM</div>
+                    <div class="chatIndividualMessageContent--test1">
+                      سلام همگی، صدا و تصویر عالی است
+                    </div>
+                  </div>
+                </div>
+
+                <div class="chatIndividualMessage--test1" data-msg-id="m3">
+                  <div
+                    class="chatIndividualMessageContentWrapperDiv--test1"
+                    style="background-color: rgb(232, 240, 254);"
+                  >
+                    <div class="chatMessageSender--test1">Ali Rezaei</div>
+                    <div class="chatMessageTime--test1">10:04 AM</div>
+                    <div class="chatIndividualMessageContent--test1">سلام world</div>
+                  </div>
+                </div>
+
+                <div class="chatIndividualMessage--test1" data-msg-id="m4">
+                  <div
+                    class="chatIndividualMessageContentWrapperDiv--test1"
+                    style="background-color: rgb(232, 240, 254);"
+                  >
+                    <div class="chatMessageSender--test1">Ali Rezaei</div>
+                    <div class="chatMessageTime--test1">10:05 AM</div>
+                    <div class="chatIndividualMessageContent--test1">Hello سلام</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="chatWhoIsTypingAreaContainer" class="chatWhoIsTypingAreaContainer--test1" style="background: rgb(255, 255, 255);">
+              <div class="chatWhoIsTypingArea--test1"></div>
+            </div>
+
+            <div class="chatComposeArea--test1">
+              <div id="chatChildContainerWrapper" class="childContainerDiv--test1">
+                <textarea
+                  id="chatTypingArea"
+                  class="typingArea--test1"
+                  rows="1"
+                  placeholder="Type a message..."
+                  aria-label="Chat message input"
+                ></textarea>
+                <button
+                  type="button"
+                  id="sendButton"
+                  class="sendButton--test1"
+                  aria-label="Send Message"
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M2 8l11-5-3 5 3 5-11-5z" fill="currentColor" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Toggleable Waiting Screen Curtain -->
+      <div id="waitingCurtain" class="connectCurtain--test1" hidden>
+        <div class="waitingScreen--test1">
+          <h2 class="waitingScreenHeading--test1">Waiting for host to start the meeting</h2>
+          <div id="reconnect-loader" class="progressBarContainer--test1">
+            <div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toggleable Spectrum Dialog Modal -->
+      <div id="modalUnderlay" class="spectrum-Underlay" hidden>
+        <div
+          id="confirmationDialog"
+          class="spectrum-Dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="dialogTitle"
+        >
+          <h2 id="dialogTitle" class="spectrum-Dialog-title">Audio Setup</h2>
+          <div class="spectrum-Dialog-content">
+            Confirm microphone and speaker permissions for this session.
+          </div>
+          <div class="spectrum-Dialog-footer">
+            <button type="button" id="closeDialogBtn" class="spectrum-Button spectrum-Button--cta">
+              Confirm
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toggleable Spectrum Popover Menu -->
+      <div id="actionsPopover" class="spectrum-Popover" hidden>
+        <ul class="spectrum-Menu" role="menu">
+          <li class="spectrum-Menu-item" role="menuitem">Preferences</li>
+          <li class="spectrum-Menu-item is-focused" role="menuitem">Audio Setup Wizard</li>
+          <li class="spectrum-Menu-item" role="menuitem">Exit Meeting</li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var area = document.getElementById("chatContentArea");
+        var input = document.getElementById("chatTypingArea");
+        var sendBtn = document.getElementById("sendButton");
+
+        function appendChatMessage(text) {
+          if (!area || !text.trim()) return;
+          var msg = document.createElement("div");
+          msg.className = "chatIndividualMessage--test1";
+          var wrap = document.createElement("div");
+          wrap.className = "chatIndividualMessageContentWrapperDiv--test1";
+          wrap.style.backgroundColor = "rgb(243, 232, 255)";
+          var sender = document.createElement("div");
+          sender.className = "chatMessageSender--test1";
+          sender.textContent = "Sara Ahmadi";
+          var time = document.createElement("div");
+          time.className = "chatMessageTime--test1";
+          time.textContent = "Now";
+          var content = document.createElement("div");
+          content.className = "chatIndividualMessageContent--test1";
+          content.textContent = text;
+          wrap.appendChild(sender);
+          wrap.appendChild(time);
+          wrap.appendChild(content);
+          msg.appendChild(wrap);
+          area.appendChild(msg);
+          if (input) input.value = "";
+        }
+
+        if (sendBtn && input) {
+          sendBtn.addEventListener("click", function () {
+            appendChatMessage(input.value);
+          });
+          input.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" && !ev.shiftKey) {
+              ev.preventDefault();
+              appendChatMessage(input.value);
+            }
+          });
+        }
+
+        var wbCanvas = document.getElementById("wbCanvas");
+        if (wbCanvas && wbCanvas.getContext) {
+          var ctx = null;
+          var drawing = false;
+          wbCanvas.addEventListener("pointerdown", function (e) {
+            if (!ctx) {
+              ctx = wbCanvas.getContext("2d");
+              if (ctx) {
+                ctx.strokeStyle = "#111111";
+                ctx.lineWidth = 2;
+              }
+            }
+            if (!ctx) return;
+            drawing = true;
+            ctx.beginPath();
+            ctx.moveTo(e.offsetX, e.offsetY);
+          });
+          wbCanvas.addEventListener("pointermove", function (e) {
+            if (!drawing || !ctx) return;
+            ctx.lineTo(e.offsetX, e.offsetY);
+            ctx.stroke();
+          });
+          wbCanvas.addEventListener("pointerup", function () {
+            drawing = false;
+          });
+        }
+
+        var curtain = document.getElementById("waitingCurtain");
+        var modal = document.getElementById("modalUnderlay");
+        var popover = document.getElementById("actionsPopover");
+
+        document.getElementById("toggleCurtainBtn")?.addEventListener("click", function () {
+          if (curtain) curtain.hidden = !curtain.hidden;
+        });
+        document.getElementById("toggleDialogBtn")?.addEventListener("click", function () {
+          if (modal) modal.hidden = !modal.hidden;
+        });
+        document.getElementById("closeDialogBtn")?.addEventListener("click", function () {
+          if (modal) modal.hidden = true;
+        });
+        document.getElementById("togglePopoverBtn")?.addEventListener("click", function () {
+          if (popover) popover.hidden = !popover.hidden;
+        });
+      })();
+    </script>
+  </body>
+</html>

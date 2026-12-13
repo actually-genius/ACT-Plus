@@ -1,0 +1,154 @@
+/*
+ * Adobe Connect Whiteboard 3-Mode Visual Layer
+ * Modes:
+ *  - original: untouched (no rules match)
+ *  - inverted: high-contrast dark polarity via invert(1) hue-rotate(180deg)
+ *  - match-theme: adapts board chrome, paper backdrop, selection handles, and strokes
+ *
+ * CRITICAL: Never alters canvas pixel buffers, SVG geometry, Draft.js content, or pointer-events.
+ */
+
+/* ==========================================================================
+   1. Inverted Mode
+   ========================================================================== */
+
+/* Standalone whiteboard (not an overlay over PDF/slides) */
+html[data-aclg-active="true"][data-aclg-board-mode="inverted"]
+  [class^="whiteboardWrapper--"]:not([class*="isLive--"]):not(.isLive),
+html[data-aclg-active="true"][data-aclg-board-mode="inverted"]
+  [class*=" whiteboardWrapper--"]:not([class*="isLive--"]):not(.isLive) {
+  filter: invert(1) hue-rotate(180deg) !important;
+  transition: filter 180ms ease;
+}
+
+/* Keep tool palettes & color swatches true-to-color inside inverted standalone boards */
+html[data-aclg-active="true"][data-aclg-board-mode="inverted"]
+  [class^="whiteboardWrapper--"]:not([class*="isLive--"])
+  :is([class^="colorPicker--"], [class*=" colorPicker--"]),
+html[data-aclg-active="true"][data-aclg-board-mode="inverted"]
+  [class*=" whiteboardWrapper--"]:not([class*="isLive--"])
+  :is([class^="colorPicker--"], [class*=" colorPicker--"]) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Live overlay whiteboard layered over PDF / Captivate / Stream share:
+   NEVER invert underlying slides — invert only vector/drawing overlay layers */
+html[data-aclg-active="true"][data-aclg-board-mode="inverted"]
+  :is([class^="whiteboardOverlay--"], [class*=" whiteboardOverlay--"], [class^="whiteboardWrapper--"][class*="isLive--"], [class*=" whiteboardWrapper--"][class*="isLive--"])
+  :is([class^="wbShapesWrapper--"], [class*=" wbShapesWrapper--"], [class^="wbEnable--"] > canvas, [class*=" wbEnable--"] > canvas, [class^="wbTextEditor--"], [class*=" wbTextEditor--"]) {
+  filter: invert(1) hue-rotate(180deg) !important;
+}
+
+/* ==========================================================================
+   2. Match-Theme Mode
+   ========================================================================== */
+
+/* Standalone whiteboard surface adopts theme --aclg-paper */
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
+  [class^="whiteboardWrapper--"]:not([class*="isLive--"]),
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
+  [class*=" whiteboardWrapper--"]:not([class*="isLive--"]) {
+  background-color: var(--aclg-paper) !important;
+  border: none !important;
+  color: var(--aclg-ink);
+  padding: 10px 14px 6px !important;
+  box-sizing: border-box !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
+  :is([class^="wbShapesWrapper--"], [class*=" wbShapesWrapper--"]) {
+  border: none !important;
+  max-height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
+  :is([class^="wbResizer--"], [class*=" wbResizer--"]) {
+  border: 1px solid var(--aclg-line) !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  max-height: 100% !important;
+  max-width: 100% !important;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 18%) !important;
+}
+
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
+  :is(svg[class^="wbShapesContainer--"], svg[class*=" wbShapesContainer--"]) {
+  border: none !important;
+  outline: none !important;
+}
+
+/* Dark theme stroke adaptation on standalone board:
+   Turns black ink into crisp light ink while keeping colored annotations readable */
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"][data-aclg-board-scheme="dark"]
+  [class^="whiteboardWrapper--"]:not([class*="isLive--"])
+  :is(svg[class^="wbShapesContainer--"], svg[class*=" wbShapesContainer--"], [class^="wbEnable--"] canvas, [class*=" wbEnable--"] canvas),
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"][data-aclg-board-scheme="dark"]
+  [class*=" whiteboardWrapper--"]:not([class*="isLive--"])
+  :is(svg[class^="wbShapesContainer--"], svg[class*=" wbShapesContainer--"], [class^="wbEnable--"] canvas, [class*=" wbEnable--"] canvas) {
+  filter: invert(0.92) hue-rotate(180deg) brightness(1.06) contrast(1.05);
+  mix-blend-mode: screen;
+}
+
+/* Keep explicit white backing rect inside SVG transparent so --aclg-paper shows through */
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
+  :is(svg[class^="wbShapesContainer--"], svg[class*=" wbShapesContainer--"]) > rect:first-child {
+  fill: transparent !important;
+}
+
+/* Dark-mode overlay text editor legibility */
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"][data-aclg-board-scheme="dark"]
+  [class^="whiteboardWrapper--"]:not([class*="isLive--"])
+  :is([class^="wbTextEditor--"], [class*=" wbTextEditor--"]) .DraftEditor-root {
+  color: var(--aclg-ink) !important;
+}
+
+/* Selection & transform handles use theme accent */
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
+  :is([class^="wbSelectionComponent--"], [class*=" wbSelectionComponent--"], [class^="wbSelectionDrawComponent--"], [class*=" wbSelectionDrawComponent--"]) {
+  border-color: var(--aclg-accent) !important;
+  outline-color: var(--aclg-accent) !important;
+}
+
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
+  :is([class^="wbDragHandleComponent--"], [class*=" wbDragHandleComponent--"], [class^="wbResizer--"], [class*=" wbResizer--"]) {
+  border-color: var(--aclg-accent) !important;
+  background-color: var(--aclg-paper-raised) !important;
+}
+
+/* Whiteboard toolbars & color pickers */
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
+  :is([class^="colorPicker--"], [class*=" colorPicker--"], [class^="colorPickerTable--"], [class*=" colorPickerTable--"]) {
+  background: var(--aclg-glass-bg) !important;
+  border: 1px solid var(--aclg-glass-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--aclg-shadow) !important;
+  color: var(--aclg-ink) !important;
+}
+
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
+  :is([class^="colorPickerButton--"], [class*=" colorPickerButton--"]) {
+  border-radius: 10px !important;
+  color: var(--aclg-ink) !important;
+}
+
+html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
+  .WhiteBoardPenSelectedCls-1 {
+  background-color: var(--aclg-accent-soft) !important;
+  border-color: var(--aclg-accent) !important;
+  color: var(--aclg-accent-strong) !important;
+}
+
+/* Reduced motion guard */
+html[data-aclg-active="true"][data-aclg-reduced-motion="true"]
+  :is([class^="whiteboardWrapper--"], [class*=" whiteboardWrapper--"], [class^="whiteboardOverlay--"], [class*=" whiteboardOverlay--"]) {
+  transition: none !important;
+}

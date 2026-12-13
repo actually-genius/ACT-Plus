@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adobe Connect - Weekly Engineering Sync</title>
+    <link rel="icon" href="/common/images/favicon.ico" />
+  </head>
+  <body class="coral--light">
+    <main id="launcherShell" class="launcherWrapper">
+      <section id="meetingPagesGuideDiv" class="coral-Well">
+        <h1 class="coral-Heading coral-Heading--2">Weekly Engineering Sync</h1>
+        <p>Opening in browser HTML5 meeting client...</p>
+        <div class="launcherActions">
+          <button type="button" id="openInBrowserBtn" class="coral3-Button coral3-Button--primary">
+            Open in Browser
+          </button>
+          <a id="troubleshooting-how-to" href="/common/help/en/support/meeting_test.htm">
+            Troubleshooting &amp; Diagnostics
+          </a>
+        </div>
+      </section>
+
+      <div id="meetingFrameHost" class="meetingFrameContainer">
+        <iframe
+          id="html-meeting-frame"
+          name="html-meeting-view-frame"
+          title="Adobe Connect Meeting"
+          src="/common/meetinghtml/index.html?proto=true&amp;html-view=true"
+          allow="camera; microphone; display-capture; autoplay"
+        ></iframe>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "name": "act-plus-adobe-connect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Firefox WebExtension transforming Adobe Connect into an iOS 26 Liquid Glass interface with ACT+ themes, clean chat, whiteboard modes, and local Vazirmatn typography.",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/build-extension.mjs --watch",
+    "build": "node scripts/build-extension.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "audit:offline": "node scripts/audit-offline.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run audit:offline"
+  },
+  "dependencies": {
+    "glassy-liquid": "^0.1.0",
+    "lucide": "^1.90.0",
+    "lucide-react": "^1.90.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/firefox-webext-browser": "^143.0.1",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^26.1.0",
+    "typescript": "^5.8.0",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.0"
+  }
+}

@@ -1,0 +1,422 @@
+/*
+ * ACT+ (Adobe Connect Theme Plus) — Minimalist iOS 26 Messages Chat Redesign
+ * Scoped strictly under html[data-aclg-active="true"]
+ */
+
+html[data-aclg-active="true"] #chatPod,
+html[data-aclg-active="true"] :is([class^="chatPod--"], [class*=" chatPod--"]) {
+  position: relative !important;
+  background: transparent !important;
+  color: var(--aclg-ink) !important;
+  font-family: var(--aclg-font-sans) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+/* Segmented Pill Tab Bar */
+html[data-aclg-active="true"] #chatTabBar,
+html[data-aclg-active="true"] :is([class^="chatTabBar--"], [class*=" chatTabBar--"]) {
+  background: color-mix(in srgb, var(--aclg-soft) 72%, transparent) !important;
+  border: 1px solid var(--aclg-line) !important;
+  border-radius: 14px !important;
+  margin: 6px 8px 2px !important;
+  padding: 3px 6px !important;
+  width: auto !important;
+  max-width: calc(100% - 16px) !important;
+  height: auto !important;
+  min-height: 34px !important;
+  display: flex !important;
+  align-items: center !important;
+  overflow: hidden !important;
+  flex: 0 0 auto !important;
+  box-sizing: border-box !important;
+  color: var(--aclg-ink) !important;
+}
+
+html[data-aclg-active="true"] #chatTabBarCanvas {
+  display: none !important;
+}
+
+html[data-aclg-active="true"] #ChatTabList {
+  border-bottom: none !important;
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 4px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+}
+
+html[data-aclg-active="true"] #ChatTabList::-webkit-scrollbar {
+  display: none !important;
+}
+
+html[data-aclg-active="true"] #chatTabBar :is(button, a, span, div, [class^="chatTabDisplayName--"], [class*=" chatTabDisplayName--"]) {
+  color: color-mix(in srgb, var(--aclg-ink) 82%, transparent) !important;
+  opacity: 1 !important;
+  line-height: 1.25 !important;
+}
+
+html[data-aclg-active="true"] :is([class^="chatTab--"], [class*=" chatTab--"], [class^="chatTabButton--"], [class*=" chatTabButton--"]) {
+  border-radius: 9999px !important;
+  color: color-mix(in srgb, var(--aclg-ink) 82%, transparent) !important;
+  background: transparent !important;
+  padding: 0 10px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  border: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+html[data-aclg-active="true"] :is([class^="chatTab--"], [class*=" chatTab--"]):has([class*="DisplayNameSelected--"]),
+html[data-aclg-active="true"] :is([class^="chatTab--"], [class*=" chatTab--"])[aria-selected="true"],
+html[data-aclg-active="true"] :is([class^="chatTabButton--"], [class*=" chatTabButton--"])[aria-selected="true"] {
+  background: var(--aclg-paper-raised) !important;
+  color: var(--aclg-ink) !important;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%) !important;
+}
+
+html[data-aclg-active="true"] :is([class^="chatTab--"], [class*=" chatTab--"]):has([class*="DisplayNameSelected--"]) *,
+html[data-aclg-active="true"] :is([class^="chatTab--"], [class*=" chatTab--"])[aria-selected="true"] *,
+html[data-aclg-active="true"] :is([class^="chatTabButton--"], [class*=" chatTabButton--"])[aria-selected="true"] *,
+html[data-aclg-active="true"] :is([class*="DisplayNameSelected--"]) {
+  color: var(--aclg-ink) !important;
+  font-weight: 600 !important;
+}
+
+html[data-aclg-active="true"] :is([class^="chatNewMessageNotification--"], [class*=" chatNewMessageNotification--"]) {
+  background-color: var(--aclg-accent) !important;
+  border-radius: 9999px !important;
+}
+
+/* Message Scroll Area */
+html[data-aclg-active="true"] #chatPod > div:has(#chatContentAreaContainer),
+html[data-aclg-active="true"] :is([class^="chatPod--"], [class*=" chatPod--"]) > div:has(#chatContentAreaContainer) {
+  position: relative !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+html[data-aclg-active="true"] #chatContentAreaContainer {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: 100% !important;
+  overflow-y: auto !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+
+html[data-aclg-active="true"] #chatContentArea,
+html[data-aclg-active="true"] :is([class^="chatContentArea--"], [class*=" chatContentArea--"]) {
+  background: transparent !important;
+  height: auto !important;
+  min-height: 100% !important;
+  padding: 6px 10px 10px !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--aclg-line) transparent;
+  box-sizing: border-box !important;
+}
+
+html[data-aclg-active="true"] :is([class^="contentAreaDate--"], [class*=" contentAreaDate--"]) {
+  color: var(--aclg-muted) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  margin: 8px auto !important;
+}
+
+/* Message Container & iOS Bubbles */
+html[data-aclg-active="true"] :is([class^="chatIndividualMessage--"], [class*=" chatIndividualMessage--"]) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  margin: 4px 0 !important;
+  background: transparent !important;
+}
+
+html[data-aclg-active="true"] :is([class^="chatIndividualMessage--"], [class*=" chatIndividualMessage--"])[data-aclg-msg-mine="true"] {
+  align-items: flex-end !important;
+}
+
+/* Override Adobe's inline pastel background-color on message wrapper */
+html[data-aclg-active="true"] :is(
+  [class^="chatIndividualMessageContentWrapperDiv--"],
+  [class*=" chatIndividualMessageContentWrapperDiv--"]
+) {
+  background-color: var(--aclg-paper-raised) !important;
+  color: var(--aclg-ink) !important;
+  border: 1px solid var(--aclg-line) !important;
+  border-radius: 16px 16px 16px 4px !important;
+  padding: 9px 12px !important;
+  max-width: 92% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 8%) !important;
+  text-align: start !important;
+  unicode-bidi: plaintext !important;
+  transition: transform 150ms ease;
+}
+
+html[data-aclg-active="true"] :is(
+  [class^="chatIndividualMessageContentWrapperDiv--"],
+  [class*=" chatIndividualMessageContentWrapperDiv--"]
+)[data-aclg-rtl="true"] {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+html[data-aclg-active="true"] [data-aclg-msg-mine="true"] :is(
+  [class^="chatIndividualMessageContentWrapperDiv--"],
+  [class*=" chatIndividualMessageContentWrapperDiv--"]
+),
+html[data-aclg-active="true"] :is(
+  [class^="chatIndividualMessageContentWrapperDiv--"],
+  [class*=" chatIndividualMessageContentWrapperDiv--"]
+)[data-aclg-msg-mine="true"] {
+  background-color: var(--aclg-msg-accent-bg) !important;
+  color: var(--aclg-msg-accent-fg) !important;
+  border-color: transparent !important;
+  border-radius: 16px 16px 4px 16px !important;
+}
+
+/* Sender & Timestamp */
+html[data-aclg-active="true"] :is([class^="chatMessageSender--"], [class*=" chatMessageSender--"]) {
+  display: block !important;
+  width: 100% !important;
+  color: var(--aclg-msg-accent-ink) !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  margin-bottom: 3px !important;
+  unicode-bidi: plaintext !important;
+}
+
+html[data-aclg-active="true"] [data-aclg-msg-mine="true"] :is([class^="chatMessageSender--"], [class*=" chatMessageSender--"]) {
+  color: var(--aclg-msg-accent-fg-muted) !important;
+}
+
+html[data-aclg-active="true"] :is([class^="chatMessageTime--"], [class*=" chatMessageTime--"]) {
+  color: var(--aclg-msg-muted) !important;
+  font-size: 10.5px !important;
+  opacity: 0.88 !important;
+}
+
+html[data-aclg-active="true"] [data-aclg-msg-mine="true"] :is([class^="chatMessageTime--"], [class*=" chatMessageTime--"]) {
+  color: var(--aclg-msg-accent-fg-muted) !important;
+}
+
+/* Message Body + BiDi & Long-Word Wrapping */
+html[data-aclg-active="true"] :is(
+  [class^="chatIndividualMessageContent--"],
+  [class*=" chatIndividualMessageContent--"],
+  #chatIndividualMessageContentDiv
+) {
+  display: block !important;
+  width: 100% !important;
+  color: inherit !important;
+  font-family: var(--aclg-font-sans) !important;
+  font-size: 13.5px !important;
+  line-height: 1.48 !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  unicode-bidi: plaintext !important;
+  text-align: start !important;
+}
+
+html[data-aclg-active="true"] :is(
+  [class^="chatIndividualMessageContent--"],
+  [class*=" chatIndividualMessageContent--"],
+  #chatIndividualMessageContentDiv
+)[data-aclg-rtl="true"] {
+  font-family: var(--aclg-font-rtl) !important;
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: plaintext !important;
+  line-height: 1.65 !important;
+}
+
+/* Who Is Typing Area & Container */
+html[data-aclg-active="true"] #chatWhoIsTypingAreaContainer,
+html[data-aclg-active="true"] :is(
+  [class^="chatWhoIsTypingAreaContainer--"],
+  [class*=" chatWhoIsTypingAreaContainer--"],
+  [class^="chatWhoIsTypingArea--"],
+  [class*=" chatWhoIsTypingArea--"]
+) {
+  color: var(--aclg-muted) !important;
+  font-size: 11.5px !important;
+  padding: 2px 12px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  flex: 0 0 auto !important;
+}
+
+/* Floating Capsule Composer & Send Button */
+html[data-aclg-active="true"] :is([class^="chatComposeArea--"], [class*=" chatComposeArea--"]) {
+  position: relative !important;
+  z-index: 4 !important;
+  background: color-mix(in srgb, var(--aclg-paper) 92%, transparent) !important;
+  border-top: 1px solid color-mix(in srgb, var(--aclg-line) 55%, transparent) !important;
+  padding: 6px 8px 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 48px !important;
+  box-sizing: border-box !important;
+}
+
+html[data-aclg-active="true"] #chatChildContainerWrapper,
+html[data-aclg-active="true"] :is([class^="childContainerDiv--"], [class*=" childContainerDiv--"]) {
+  background: var(--aclg-paper-raised) !important;
+  border: 1px solid var(--aclg-line) !important;
+  border-radius: 20px !important;
+  padding: 4px 6px 4px 12px !important;
+  min-height: 40px !important;
+  height: auto !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 8%) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+
+html[data-aclg-active="true"] #chatChildContainerWrapper:focus-within,
+html[data-aclg-active="true"] :is([class^="childContainerDiv--"], [class*=" childContainerDiv--"]):focus-within {
+  border-color: var(--aclg-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--aclg-accent) 20%, transparent) !important;
+}
+
+html[data-aclg-active="true"] #chatTypingArea,
+html[data-aclg-active="true"] textarea:is([class^="typingArea--"], [class*=" typingArea--"]) {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: var(--aclg-ink) !important;
+  font-family: var(--aclg-font-sans) !important;
+  font-size: 13.5px !important;
+  line-height: 18px !important;
+  height: auto !important;
+  min-height: 26px !important;
+  max-height: 84px !important;
+  padding: 4px 4px !important;
+  margin: auto 0 !important;
+  align-self: center !important;
+  display: block !important;
+  flex: 1 1 auto !important;
+  resize: none !important;
+  box-sizing: border-box !important;
+  unicode-bidi: plaintext !important;
+  text-align: start !important;
+}
+
+html[data-aclg-active="true"] #chatTypingArea[data-aclg-rtl="true"],
+html[data-aclg-active="true"] textarea:is([class^="typingArea--"], [class*=" typingArea--"])[data-aclg-rtl="true"] {
+  font-family: var(--aclg-font-rtl) !important;
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+html[data-aclg-active="true"] #chatTypingArea::placeholder,
+html[data-aclg-active="true"] textarea:is([class^="typingArea--"], [class*=" typingArea--"])::placeholder {
+  color: var(--aclg-muted) !important;
+}
+
+html[data-aclg-active="true"] #sendButton,
+html[data-aclg-active="true"] :is([class^="sendButton--"], [class*=" sendButton--"]) {
+  background: var(--aclg-accent) !important;
+  color: var(--aclg-on-accent) !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--aclg-accent) 35%, transparent) !important;
+  transition: transform 140ms ease, background-color 140ms ease !important;
+}
+
+html[data-aclg-active="true"] #sendButton:hover,
+html[data-aclg-active="true"] :is([class^="sendButton--"], [class*=" sendButton--"]):hover {
+  background: var(--aclg-accent-strong) !important;
+  transform: scale(1.04);
+}
+
+/* Floating Scroll-to-End & Sticky Follow Button */
+html[data-aclg-active="true"] .aclg-chat-stick-btn {
+  position: absolute !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  z-index: 8 !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  border: 1px solid var(--aclg-glass-border) !important;
+  background: var(--aclg-glass-bg) !important;
+  color: var(--aclg-ink) !important;
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 22%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  opacity: 0.88;
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, opacity 140ms ease, box-shadow 140ms ease !important;
+}
+
+html[data-aclg-active="true"] .aclg-chat-stick-btn[data-aclg-stick-host="pod"] {
+  bottom: 64px !important;
+}
+
+html[data-aclg-active="true"] .aclg-chat-stick-btn:hover {
+  opacity: 1;
+  transform: translateY(-1px) scale(1.04);
+  border-color: var(--aclg-accent) !important;
+}
+
+html[data-aclg-active="true"] .aclg-chat-stick-btn[data-aclg-stick="true"] {
+  background: var(--aclg-accent) !important;
+  color: var(--aclg-on-accent) !important;
+  border-color: transparent !important;
+  opacity: 1;
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--aclg-accent) 44%, transparent) !important;
+}
