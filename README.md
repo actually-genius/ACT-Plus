@@ -114,11 +114,6 @@ node scripts/verify-firefox.mjs  # Headless Firefox Marionette E2E suite
 └── docs/                  # DOM research & architecture documentation
 ```
 
-## Documentation
-
-- [Technical Architecture (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
-- [DOM & Library Research (`docs/RESEARCH.md`)](docs/RESEARCH.md)
-
 ## Known Limitations
 
 - **Cross-Origin Custom Pods:** Browser same-origin policies prevent content scripts from injecting styles into third-party cross-origin `<iframe>` pods unless they match host permissions and avoid closed Shadow DOM.
