@@ -123,11 +123,7 @@ export function applyThemeToDocument(
   root.setAttribute(DATA_ATTR_GLASS_FALLBACK, String(isGlassFallback));
   root.setAttribute(DATA_ATTR_GLASS_INTENSITY, settings.glassIntensity);
 
-  if (concreteThemeId === "purple-glitch") {
-    root.setAttribute(DATA_ATTR_GLITCH, "true");
-  } else {
-    root.removeAttribute(DATA_ATTR_GLITCH);
-  }
+  root.removeAttribute(DATA_ATTR_GLITCH);
 
   let tracked = appliedVarsByDoc.get(doc);
   if (!tracked) {

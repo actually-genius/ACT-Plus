@@ -3,7 +3,6 @@ export type ConcreteThemeId =
   | "boring-light"
   | "purple-dark"
   | "purple"
-  | "purple-glitch"
   | "ember"
   | "ember-dark"
   | "ocean"

@@ -14,7 +14,6 @@ import type { ConcreteThemeId, GlassIntensity, ThemeFamily } from "@/shared/type
 const EXPECTED_CONCRETE_THEMES: ConcreteThemeId[] = [
   "purple-dark",
   "purple",
-  "purple-glitch",
   "ocean-dark",
   "ocean",
   "grove-dark",
@@ -30,15 +29,15 @@ const EXPECTED_CONCRETE_THEMES: ConcreteThemeId[] = [
 const EXCLUDED_IDS = ["plum", "plum-dark", "midnight", "blood-noir"] as const;
 
 describe("ACT+ Theme Registry & Token System", () => {
-  it("contains all 13 ACT+ concrete themes plus auto (14 total entries)", () => {
-    expect(THEMES).toHaveLength(14);
+  it("contains all 12 ACT+ concrete themes plus auto (13 total entries)", () => {
+    expect(THEMES).toHaveLength(13);
     const ids = THEMES.map((t) => t.id);
     expect(ids).toContain("auto");
     for (const concreteId of EXPECTED_CONCRETE_THEMES) {
       expect(ids).toContain(concreteId);
       expect(THEME_TOKENS[concreteId]).toBeDefined();
     }
-    expect(Object.keys(THEME_TOKENS)).toHaveLength(13);
+    expect(Object.keys(THEME_TOKENS)).toHaveLength(12);
   });
 
   it("strictly excludes plum, plum-dark, midnight, and blood-noir everywhere", () => {
@@ -73,7 +72,7 @@ describe("ACT+ Theme Registry & Token System", () => {
     expect(sanitizeThemeId("unknown")).toBe(DEFAULT_THEME);
   });
 
-  it("generates complete CSS variables for all 13 concrete themes across all glass intensities", () => {
+  it("generates complete CSS variables for all 12 concrete themes across all glass intensities", () => {
     const intensities: GlassIntensity[] = ["subtle", "balanced", "vivid"];
     const expectedBlur: Record<GlassIntensity, string> = {
       subtle: "14px",
@@ -169,7 +168,7 @@ describe("ACT+ Theme Registry & Token System", () => {
     }
 
     // Concrete themes bypass auto resolution regardless of clock
-    expect(resolveConcreteTheme("purple-glitch", "ocean", dayNoon)).toBe("purple-glitch");
+    expect(resolveConcreteTheme("purple-dark", "ocean", dayNoon)).toBe("purple-dark");
     expect(resolveConcreteTheme("ember", "purple", nightMidnight)).toBe("ember");
   });
 });

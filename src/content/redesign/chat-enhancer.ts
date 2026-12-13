@@ -199,7 +199,7 @@ function ensureChatStickController(pod: HTMLElement): ChatStickController {
     button.type = "button";
     button.className = STICK_BTN_CLASS;
     button.setAttribute("aria-label", "Scroll to end and stay at latest messages");
-    button.appendChild(createLucideIcon("arrow-down-to-line", { size: 15, strokeWidth: 2.1 }));
+    button.appendChild(createLucideIcon("arrow-down", { size: 15, strokeWidth: 2.1 }));
 
     const nextController: ChatStickController = {
       pod,

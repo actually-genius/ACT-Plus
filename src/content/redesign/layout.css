@@ -144,34 +144,6 @@ html[data-aclg-active="true"] [dir="rtl"] {
   text-align: right !important;
 }
 
-/* Subtle Purple Glitch ambient scanline & chromatic headings */
-html[data-aclg-active="true"][data-aclg-glitch="true"]:not([data-aclg-reduced-motion="true"]) #container::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.22;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 2px,
-    rgba(168, 85, 247, 0.06) 3px,
-    transparent 4px
-  );
-}
-
-html[data-aclg-active="true"][data-aclg-glitch="true"]:not([data-aclg-reduced-motion="true"]) :is(
-  [class^="podTitle--"],
-  [class*=" podTitle--"],
-  [class^="waitingScreenHeading--"],
-  [class*=" waitingScreenHeading--"]
-) {
-  text-shadow:
-    1.5px 0 0 rgba(255, 0, 128, 0.55),
-    -1.5px 0 0 rgba(0, 255, 255, 0.55);
-}
-
 /* ==========================================================================
    2. Floating Action Bar Toolbar (.actionBar--*)
    Keep margin: 0 so top bar height never pushes pods off the bottom viewport!
@@ -723,16 +695,38 @@ html[data-aclg-active="true"] :is([class^="attendee---"], [class*=" attendee---"
 }
 
 html[data-aclg-active="true"] :is([class^="customAccordionHeader--"], [class*=" customAccordionHeader--"]) {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: 24px !important;
+  height: 100% !important;
   background: color-mix(in srgb, var(--aclg-soft) 86%, transparent) !important;
   color: var(--aclg-muted) !important;
-  border-bottom: 1px solid var(--aclg-line) !important;
-  border-radius: 10px !important;
-  margin: 4px 8px !important;
-  padding: 4px 10px !important;
+  border: none !important;
+  border-radius: 8px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
   font-weight: 600 !important;
   font-size: 11px !important;
+  line-height: 1.2 !important;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+  overflow: hidden !important;
+}
+
+html[data-aclg-active="true"] #attendeePodContainerDiv :is(
+  [class^="attendeeItem"],
+  [class*=" attendeeItem"],
+  [class^="customAccordion"],
+  [class*=" customAccordion"],
+  [role="listitem"],
+  [role="row"],
+  [class^="ReactVirtualized"],
+  [class*=" ReactVirtualized"]
+) {
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 html[data-aclg-active="true"] :is(
@@ -741,14 +735,31 @@ html[data-aclg-active="true"] :is(
   [class^="attendeeItemContainer2--"],
   [class*=" attendeeItemContainer2--"]
 ) {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
   background: transparent !important;
   border: none !important;
   border-bottom: none !important;
   box-shadow: none !important;
-  border-radius: 12px !important;
-  margin: 2px 8px !important;
-  padding: 4px 8px !important;
+  border-radius: 8px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  overflow: hidden !important;
   transition: background-color 140ms ease;
+}
+
+html[data-aclg-active="true"] #attendeePodContainerDiv :is(
+  [class^="attendeeItemContainer1--"],
+  [class*=" attendeeItemContainer1--"],
+  [class^="attendeeItemContainer2--"],
+  [class*=" attendeeItemContainer2--"]
+) :is([class*="Icon"], [class*="icon"], [class*="Status"], [class*="status"]) {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
 }
 
 html[data-aclg-active="true"] :is(
@@ -776,6 +787,10 @@ html[data-aclg-active="true"] :is(
   color: var(--aclg-ink) !important;
   font-size: 13px !important;
   font-weight: 500 !important;
+  line-height: 1.4 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
   border: none !important;
   border-bottom: none !important;
   outline: none !important;

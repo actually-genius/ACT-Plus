@@ -1,4 +1,5 @@
 import {
+  ArrowDown,
   ArrowDownToLine,
   BarChart2,
   Bell,
@@ -46,6 +47,7 @@ import {
 } from "lucide";
 
 const ICONS = {
+  "arrow-down": ArrowDown,
   "arrow-down-to-line": ArrowDownToLine,
   mic: Mic,
   "mic-off": MicOff,

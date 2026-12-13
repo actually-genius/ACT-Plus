@@ -47,11 +47,7 @@ function applyLivePreviewToHostPage(
     if (root.getAttribute(DATA_ATTR_ACTIVE) === "true") {
       root.setAttribute(DATA_ATTR_THEME, concreteId);
       root.setAttribute(DATA_ATTR_MODE, tokens.colorScheme);
-      if (concreteId === "purple-glitch") {
-        root.setAttribute(DATA_ATTR_GLITCH, "true");
-      } else {
-        root.removeAttribute(DATA_ATTR_GLITCH);
-      }
+      root.removeAttribute(DATA_ATTR_GLITCH);
       for (const [prop, val] of Object.entries(vars)) {
         root.style.setProperty(prop, val);
       }

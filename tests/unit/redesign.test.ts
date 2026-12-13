@@ -63,14 +63,14 @@ describe("Adobe Connect Redesign Modules (Theme, Whiteboard, Chat, Icons)", () =
     expect(container.classList.contains("spectrum--light")).toBe(true);
     expect(container.classList.contains("spectrum--darkest")).toBe(false);
 
-    // Apply dark glitch theme
-    applyThemeToDocument(doc, "purple-glitch", DEFAULT_SETTINGS);
+    // Apply dark theme
+    applyThemeToDocument(doc, "purple-dark", DEFAULT_SETTINGS);
 
     expect(root.getAttribute(DATA_ATTR_ACTIVE)).toBe("true");
-    expect(root.getAttribute(DATA_ATTR_THEME)).toBe("purple-glitch");
+    expect(root.getAttribute(DATA_ATTR_THEME)).toBe("purple-dark");
     expect(root.getAttribute(DATA_ATTR_MODE)).toBe("dark");
-    expect(root.getAttribute(DATA_ATTR_GLITCH)).toBe("true");
-    expect(root.style.getPropertyValue("--aclg-canvas")).toBe("#090611");
+    expect(root.hasAttribute(DATA_ATTR_GLITCH)).toBe(false);
+    expect(root.style.getPropertyValue("--aclg-canvas")).toBe("#090514");
     expect(root.style.getPropertyValue("--aclg-accent")).toBe("#a855f7");
     expect(doc.getElementById("aclg-font-faces")).not.toBeNull();
     expect(container.classList.contains("spectrum--darkest")).toBe(true);
