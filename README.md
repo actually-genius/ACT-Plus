@@ -51,7 +51,7 @@
 
 ### From Source
 
-Prerequisites: **Node.js >= 22**, **npm**, and **Mozilla Firefox >= 128**.
+Prerequisites: **Node.js >= 22**, **npm**, and **Mozilla Firefox >= 140**.
 
 ```bash
 git clone https://github.com/actually-genius/ACT-Plus.git
@@ -111,8 +111,12 @@ node scripts/verify-firefox.mjs  # Headless Firefox Marionette E2E suite
 │   ├── shared/            # Theme registry, storage wrapper, SVG icons, ACT+ brand logo, types
 │   └── typography/        # Offline @font-face declarations and Persian/Arabic BiDi/RTL detector
 ├── tests/                 # Unit tests and representative Adobe Connect HTML5 fixtures
-└── docs/                  # DOM research & architecture documentation
+└── BUILD.md               # Reproducible build guide & AMO reviewer notes
 ```
+
+## AMO Build & Review Guide
+
+- [BUILD.md](BUILD.md)
 
 ## Known Limitations
 
