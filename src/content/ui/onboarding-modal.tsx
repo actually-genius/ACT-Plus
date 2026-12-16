@@ -20,7 +20,6 @@ import type {
   ThemeId,
 } from "../../shared/types";
 import { ACT_LOGO_PATHS, ACT_LOGO_VIEWBOX } from "../../shared/brand-logo";
-import { mountGlassSurface, type ManagedGlassSurface } from "../../glass/engine";
 
 export interface OnboardingModalProps {
   origin: string;
@@ -96,11 +95,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const selectedThemeRef = useRef<ThemeId>(currentTheme);
   const [filter, setFilter] = useState<FilterMode>("all");
 
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  const ctaBtnRef = useRef<HTMLButtonElement | null>(null);
-  const cardGlassRef = useRef<ManagedGlassSurface | null>(null);
-  const ctaGlassRef = useRef<ManagedGlassSurface | null>(null);
-
   const previewFamily = useMemo(
     () => (selectedTheme !== "auto" ? getThemeFamily(selectedTheme) : family),
     [selectedTheme, family]
@@ -122,49 +116,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     if (filter === "all") return THEMES;
     return THEMES.filter((t) => t.mode === filter);
   }, [filter]);
-
-  useEffect(() => {
-    const cardEl = cardRef.current;
-    if (cardEl) {
-      cardGlassRef.current = mountGlassSurface(cardEl, {
-        material: "regular",
-        radius: 28,
-        appearance: activeTokens.colorScheme,
-        intensity: "balanced",
-        glint: true,
-      });
-    }
-
-    const ctaEl = ctaBtnRef.current;
-    if (ctaEl) {
-      ctaGlassRef.current = mountGlassSurface(ctaEl, {
-        material: "clear",
-        radius: "capsule",
-        tint: activeTokens.accent,
-        interactive: true,
-        appearance: activeTokens.colorScheme,
-        intensity: "vivid",
-        glint: true,
-      });
-    }
-
-    return () => {
-      cardGlassRef.current?.dispose();
-      cardGlassRef.current = null;
-      ctaGlassRef.current?.dispose();
-      ctaGlassRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    cardGlassRef.current?.update({
-      appearance: activeTokens.colorScheme,
-    });
-    ctaGlassRef.current?.update({
-      tint: activeTokens.accent,
-      appearance: activeTokens.colorScheme,
-    });
-  }, [activeTokens]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -209,7 +160,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         }
       }}
     >
-      <div ref={cardRef} className="aclg-onboard-card">
+      <div className="aclg-onboard-card">
         <header className="aclg-onboard-header">
           <div className="aclg-onboard-brand">
             <div className="aclg-onboard-logo" style={{ width: 46, padding: "0 6px" }}>
@@ -320,8 +271,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       <div
                         className="aclg-mini-bar"
                         style={{
-                          background: tokens.glassBg,
-                          border: `1px solid ${tokens.glassBorder}`,
+                          background: tokens.surfaceBg,
+                          border: `1px solid ${tokens.surfaceBorder}`,
                         }}
                       >
                         <div className="aclg-mini-dots">
@@ -386,7 +337,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               Keep Default
             </button>
             <button
-              ref={ctaBtnRef}
               type="button"
               className="aclg-btn-primary"
               onClick={handleConfirm}

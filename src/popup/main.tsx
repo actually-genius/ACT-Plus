@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { GlassScene, useGlass } from "glassy-liquid/react";
 import {
   Check,
   ChevronRight,
@@ -37,7 +36,6 @@ import type {
   FrameRole,
   StoredState,
   ThemeId,
-  ThemeTokens,
 } from "../shared/types";
 import "./popup.css";
 
@@ -49,40 +47,6 @@ interface TabStatus {
 
 type ThemeFilter = "all" | "light" | "dark";
 
-function drawAmbientBackdrop(
-  canvas: HTMLCanvasElement,
-  tokens: ThemeTokens,
-  phase: number
-): void {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const w = canvas.width;
-  const h = canvas.height;
-
-  ctx.fillStyle = tokens.canvas;
-  ctx.fillRect(0, 0, w, h);
-
-  const x1 = w * (0.24 + Math.sin(phase) * 0.12);
-  const y1 = h * (0.18 + Math.cos(phase * 0.8) * 0.08);
-  const g1 = ctx.createRadialGradient(x1, y1, 10, x1, y1, w * 0.72);
-  g1.addColorStop(0, tokens.accent);
-  g1.addColorStop(1, "transparent");
-  ctx.globalAlpha = tokens.colorScheme === "dark" ? 0.34 : 0.24;
-  ctx.fillStyle = g1;
-  ctx.fillRect(0, 0, w, h);
-
-  const x2 = w * (0.78 + Math.cos(phase * 0.7) * 0.12);
-  const y2 = h * (0.74 + Math.sin(phase * 0.9) * 0.1);
-  const g2 = ctx.createRadialGradient(x2, y2, 10, x2, y2, w * 0.68);
-  g2.addColorStop(0, tokens.accentStrong);
-  g2.addColorStop(1, "transparent");
-  ctx.globalAlpha = tokens.colorScheme === "dark" ? 0.28 : 0.2;
-  ctx.fillStyle = g2;
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.globalAlpha = 1;
-}
-
 const PopupApp: React.FC = () => {
   const [state, setState] = useState<StoredState | null>(null);
   const [status, setStatus] = useState<TabStatus>({
@@ -91,13 +55,6 @@ const PopupApp: React.FC = () => {
     frameRoles: [],
   });
   const [filter, setFilter] = useState<ThemeFilter>("all");
-
-  const sceneRef = useRef<HTMLElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const headerCardRef = useRef<HTMLDivElement | null>(null);
-  const themesCardRef = useRef<HTMLDivElement | null>(null);
-  const boardCardRef = useRef<HTMLDivElement | null>(null);
-  const footerBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -167,8 +124,8 @@ const PopupApp: React.FC = () => {
 
   const tokens = THEME_TOKENS[concreteThemeId];
   const cssVars = useMemo(
-    () => getThemeCssVariables(concreteThemeId, settings.glassIntensity),
-    [concreteThemeId, settings.glassIntensity]
+    () => getThemeCssVariables(concreteThemeId, settings.blurIntensity),
+    [concreteThemeId, settings.blurIntensity]
   );
 
   useEffect(() => {
@@ -179,71 +136,8 @@ const PopupApp: React.FC = () => {
     root.style.setProperty("color-scheme", tokens.colorScheme);
   }, [cssVars, tokens.colorScheme]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    drawAmbientBackdrop(canvas, tokens, 0.4);
-    (sceneRef.current as (HTMLElement & { invalidate?: () => void }) | null)?.invalidate?.();
-
-    if (settings.reducedMotion || !settings.animationsEnabled || settings.performanceMode) {
-      return;
-    }
-
-    let rafId = 0;
-    let lastDraw = 0;
-    const start = performance.now();
-
-    const loop = (now: number) => {
-      if (now - lastDraw >= 45) {
-        lastDraw = now;
-        const phase = (now - start) * 0.00055;
-        drawAmbientBackdrop(canvas, tokens, phase);
-        (sceneRef.current as (HTMLElement & { invalidate?: () => void }) | null)?.invalidate?.();
-      }
-      rafId = requestAnimationFrame(loop);
-    };
-    rafId = requestAnimationFrame(loop);
-
-    return () => cancelAnimationFrame(rafId);
-  }, [tokens, settings.reducedMotion, settings.animationsEnabled, settings.performanceMode]);
-
-  const glassBackdropActive =
-    settings.liquidGlassEnabled && !settings.transparencyFallback;
-
-  const cardGlassOpts = useMemo(
-    () => ({
-      material: "regular" as const,
-      radius: 20,
-      appearance: tokens.colorScheme,
-      blur: glassBackdropActive
-        ? settings.glassIntensity === "subtle"
-          ? 12
-          : settings.glassIntensity === "vivid"
-            ? 24
-            : 18
-        : 0,
-      dispersion: glassBackdropActive ? 0.25 : 0,
-      backdrop: glassBackdropActive,
-    }),
-    [tokens.colorScheme, glassBackdropActive, settings.glassIntensity]
-  );
-
-  const footerGlassOpts = useMemo(
-    () => ({
-      material: "clear" as const,
-      radius: 16,
-      appearance: tokens.colorScheme,
-      interactive: !settings.reducedMotion,
-      dispersion: glassBackdropActive ? 0.25 : 0,
-      backdrop: glassBackdropActive,
-    }),
-    [tokens.colorScheme, settings.reducedMotion, glassBackdropActive]
-  );
-
-  useGlass(headerCardRef, cardGlassOpts);
-  useGlass(themesCardRef, cardGlassOpts);
-  useGlass(boardCardRef, cardGlassOpts);
-  useGlass(footerBtnRef, footerGlassOpts);
+  const translucentActive =
+    settings.translucentPanels && !settings.transparencyFallback;
 
   const filteredThemes = useMemo(() => {
     if (filter === "all") return THEMES;
@@ -287,21 +181,12 @@ const PopupApp: React.FC = () => {
   };
 
   return (
-    <GlassScene
-      ref={sceneRef}
+    <div
       className="aclg-popup-scene"
-      data-glass-fallback={String(!glassBackdropActive)}
+      data-solid-panels={String(!translucentActive)}
     >
-      <canvas
-        ref={canvasRef}
-        data-glass-backdrop=""
-        className="aclg-ambient-canvas"
-        width={388}
-        height={600}
-      />
-
       <div className="aclg-popup-shell">
-        <section ref={headerCardRef} className="aclg-glass-card">
+        <section className="aclg-surface-card">
           <div className="aclg-header-top">
             <div className="aclg-brand">
               <div className="aclg-brand-icon" aria-hidden="true" style={{ width: 42, padding: "0 6px" }}>
@@ -364,7 +249,7 @@ const PopupApp: React.FC = () => {
           </div>
         )}
 
-        <section ref={themesCardRef} className="aclg-glass-card">
+        <section className="aclg-surface-card">
           <div className="aclg-section-head">
             <h2 className="aclg-section-title">Theme</h2>
             <div className="aclg-pill-filter" role="group" aria-label="Filter themes">
@@ -470,7 +355,7 @@ const PopupApp: React.FC = () => {
           </div>
         </section>
 
-        <section ref={boardCardRef} className="aclg-glass-card">
+        <section className="aclg-surface-card">
           <div className="aclg-section-head">
             <h2 className="aclg-section-title">Whiteboard Mode</h2>
           </div>
@@ -495,7 +380,6 @@ const PopupApp: React.FC = () => {
         </section>
 
         <button
-          ref={footerBtnRef}
           type="button"
           className="aclg-footer-btn"
           onClick={handleOpenOptions}
@@ -507,7 +391,7 @@ const PopupApp: React.FC = () => {
           <ChevronRight size={15} strokeWidth={2} />
         </button>
       </div>
-    </GlassScene>
+    </div>
   );
 };
 

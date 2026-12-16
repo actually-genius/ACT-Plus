@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { GlassScene, GlassSwitch, useGlass } from "glassy-liquid/react";
 import {
   Check,
   Hand,
@@ -41,65 +40,34 @@ import {
   THEMES,
 } from "../shared/themes";
 import type {
+  BlurIntensity,
   BoardMode,
-  GlassIntensity,
   OriginConfig,
   StoredState,
   ThemeId,
-  ThemeTokens,
 } from "../shared/types";
 import "./options.css";
 
 type SectionId = "appearance" | "whiteboard" | "general" | "advanced";
 type ThemeFilter = "all" | "light" | "dark";
 
-function drawAmbientCanvas(
-  canvas: HTMLCanvasElement,
-  tokens: ThemeTokens,
-  phase: number
-): void {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const w = canvas.width;
-  const h = canvas.height;
-
-  ctx.fillStyle = tokens.canvas;
-  ctx.fillRect(0, 0, w, h);
-
-  const blobs = [
-    {
-      x: w * (0.18 + Math.sin(phase) * 0.08),
-      y: h * (0.22 + Math.cos(phase * 0.7) * 0.06),
-      r: Math.max(w, h) * 0.45,
-      color: tokens.accent,
-      alpha: tokens.colorScheme === "dark" ? 0.3 : 0.22,
-    },
-    {
-      x: w * (0.82 + Math.cos(phase * 0.8) * 0.08),
-      y: h * (0.26 + Math.sin(phase * 0.9) * 0.07),
-      r: Math.max(w, h) * 0.4,
-      color: tokens.accentStrong,
-      alpha: tokens.colorScheme === "dark" ? 0.22 : 0.16,
-    },
-    {
-      x: w * (0.52 + Math.sin(phase * 0.6) * 0.1),
-      y: h * (0.82 + Math.cos(phase * 0.5) * 0.07),
-      r: Math.max(w, h) * 0.44,
-      color: tokens.accent,
-      alpha: tokens.colorScheme === "dark" ? 0.2 : 0.15,
-    },
-  ];
-
-  for (const blob of blobs) {
-    const grad = ctx.createRadialGradient(blob.x, blob.y, 12, blob.x, blob.y, blob.r);
-    grad.addColorStop(0, blob.color);
-    grad.addColorStop(1, "transparent");
-    ctx.globalAlpha = blob.alpha;
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-  }
-  ctx.globalAlpha = 1;
-}
+const ThemeSwitch: React.FC<{
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void | Promise<void>;
+}> = ({ checked, onCheckedChange }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    className="aclg-switch"
+    data-checked={String(checked)}
+    onClick={() => {
+      void onCheckedChange(!checked);
+    }}
+  >
+    <span className="aclg-switch-thumb" aria-hidden="true" />
+  </button>
+);
 
 const OptionsApp: React.FC = () => {
   const [state, setState] = useState<StoredState | null>(null);
@@ -114,11 +82,6 @@ const OptionsApp: React.FC = () => {
   const [mockMicOn, setMockMicOn] = useState(true);
   const [mockCamOn, setMockCamOn] = useState(false);
   const [mockHandOn, setMockHandOn] = useState(false);
-
-  const sceneRef = useRef<HTMLElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const sidebarRef = useRef<HTMLElement | null>(null);
-  const panelRef = useRef<HTMLElement | null>(null);
 
   const notify = (msg: string) => {
     setToastMsg(msg);
@@ -183,8 +146,8 @@ const OptionsApp: React.FC = () => {
 
   const tokens = THEME_TOKENS[concreteThemeId];
   const cssVars = useMemo(
-    () => getThemeCssVariables(concreteThemeId, settings.glassIntensity),
-    [concreteThemeId, settings.glassIntensity]
+    () => getThemeCssVariables(concreteThemeId, settings.blurIntensity),
+    [concreteThemeId, settings.blurIntensity]
   );
 
   useEffect(() => {
@@ -193,69 +156,9 @@ const OptionsApp: React.FC = () => {
       root.style.setProperty(key, val);
     }
     root.style.setProperty("color-scheme", tokens.colorScheme);
-    root.style.setProperty("--glass-appearance", tokens.colorScheme);
-    root.style.setProperty("--glass-accent", tokens.accent);
-    root.style.setProperty("--glass-switch-on", tokens.accent);
   }, [cssVars, tokens]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const resize = () => {
-      canvas.width = Math.max(640, window.innerWidth);
-      canvas.height = Math.max(480, window.innerHeight);
-      drawAmbientCanvas(canvas, tokens, 0.35);
-      (sceneRef.current as (HTMLElement & { invalidate?: () => void }) | null)?.invalidate?.();
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    let rafId = 0;
-    let lastDraw = 0;
-    const start = performance.now();
-    const animate = !settings.reducedMotion && settings.animationsEnabled && !settings.performanceMode;
-
-    if (animate) {
-      const loop = (now: number) => {
-        if (now - lastDraw >= 50) {
-          lastDraw = now;
-          drawAmbientCanvas(canvas, tokens, (now - start) * 0.00045);
-          (sceneRef.current as (HTMLElement & { invalidate?: () => void }) | null)?.invalidate?.();
-        }
-        rafId = requestAnimationFrame(loop);
-      };
-      rafId = requestAnimationFrame(loop);
-    }
-
-    return () => {
-      window.removeEventListener("resize", resize);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, [tokens, settings.reducedMotion, settings.animationsEnabled, settings.performanceMode]);
-
-  const glassActive = settings.liquidGlassEnabled && !settings.transparencyFallback;
-
-  const panelGlassOpts = useMemo(
-    () => ({
-      material: "regular" as const,
-      radius: 26,
-      appearance: tokens.colorScheme,
-      blur: glassActive
-        ? settings.glassIntensity === "subtle"
-          ? 12
-          : settings.glassIntensity === "vivid"
-            ? 28
-            : 20
-        : 0,
-      dispersion: glassActive ? 0.25 : 0,
-      backdrop: glassActive,
-    }),
-    [tokens.colorScheme, glassActive, settings.glassIntensity]
-  );
-
-  useGlass(sidebarRef, panelGlassOpts);
-  useGlass(panelRef, panelGlassOpts);
+  const translucentActive = settings.translucentPanels && !settings.transparencyFallback;
 
   const filteredThemes = useMemo(() => {
     if (themeFilter === "all") return THEMES;
@@ -340,21 +243,12 @@ const OptionsApp: React.FC = () => {
   ];
 
   return (
-    <GlassScene
-      ref={sceneRef}
+    <div
       className="aclg-options-scene"
-      data-glass-fallback={String(!glassActive)}
+      data-solid-panels={String(!translucentActive)}
     >
-      <canvas
-        ref={canvasRef}
-        data-glass-backdrop=""
-        className="aclg-options-canvas"
-        width={1280}
-        height={800}
-      />
-
       <div className="aclg-options-layout">
-        <aside ref={sidebarRef} className="aclg-sidebar">
+        <aside className="aclg-sidebar">
           <div className="aclg-sidebar-brand">
             <div className="aclg-brand-badge" aria-hidden="true" style={{ width: 44, padding: "0 6px" }}>
               <svg viewBox={ACT_LOGO_VIEWBOX} width="32" height="14" aria-hidden="true" style={{ display: "block" }}>
@@ -387,7 +281,7 @@ const OptionsApp: React.FC = () => {
           <div className="aclg-sidebar-status">
             <span className="aclg-engine-chip">
               <Layers size={12} />
-              {glassActive ? "Liquid Glass Active" : "Solid Frosted Fallback"}
+              {translucentActive ? "Frosted Panels Active" : "Solid Panels Active"}
             </span>
             <span>Theme: {getThemeDefinition(previewTheme).name}</span>
             <span>
@@ -399,7 +293,7 @@ const OptionsApp: React.FC = () => {
           </div>
         </aside>
 
-        <main ref={panelRef} className="aclg-main-col aclg-panel">
+        <main className="aclg-main-col aclg-panel">
           {activeSection === "appearance" && (
             <section aria-labelledby="sec-appearance">
               <div className="aclg-panel-header">
@@ -408,7 +302,7 @@ const OptionsApp: React.FC = () => {
                     Appearance
                   </h2>
                   <p className="aclg-panel-desc">
-                    Customize ACT+ color palettes, iOS 26 Liquid Glass intensity, room branding, and interactive preview.
+                    Customize ACT+ color palettes, panel translucency, room branding, and interactive preview.
                   </p>
                 </div>
 
@@ -460,8 +354,8 @@ const OptionsApp: React.FC = () => {
                 <div
                   className="aclg-preview-toolbar"
                   style={{
-                    background: glassActive ? tokens.glassBg : tokens.paperRaised,
-                    borderColor: tokens.glassBorder,
+                    background: translucentActive ? tokens.surfaceBg : tokens.paperRaised,
+                    borderColor: tokens.surfaceBorder,
                   }}
                 >
                   <div className="aclg-preview-pill-group">
@@ -520,9 +414,9 @@ const OptionsApp: React.FC = () => {
                 <div
                   className="aclg-preview-pod"
                   style={{
-                    background: glassActive ? tokens.glassBg : tokens.paper,
-                    borderColor: tokens.glassBorder,
-                    backdropFilter: glassActive ? "blur(18px)" : "none",
+                    background: translucentActive ? tokens.surfaceBg : tokens.paper,
+                    borderColor: tokens.surfaceBorder,
+                    backdropFilter: translucentActive ? "blur(18px)" : "none",
                   }}
                 >
                   <div
@@ -539,7 +433,7 @@ const OptionsApp: React.FC = () => {
                         color: tokens.accentStrong,
                       }}
                     >
-                      {glassActive ? `Glass: ${settings.glassIntensity}` : "Solid Fallback"}
+                      {translucentActive ? `Blur: ${settings.blurIntensity}` : "Solid Panels"}
                     </span>
                   </div>
 
@@ -654,15 +548,15 @@ const OptionsApp: React.FC = () => {
               <div className="aclg-settings-list">
                 <div className="aclg-setting-row">
                   <div className="aclg-setting-info">
-                    <p className="aclg-setting-label">Enable Liquid Glass</p>
+                    <p className="aclg-setting-label">Translucent Panels</p>
                     <p className="aclg-setting-help">
-                      Applies frosted refraction, specular rim highlights, and layered depth to toolbars and pods.
+                      Applies frosted backdrop blur and subtle edge highlights to toolbars and meeting panels.
                     </p>
                   </div>
-                  <GlassSwitch
-                    checked={settings.liquidGlassEnabled}
+                  <ThemeSwitch
+                    checked={settings.translucentPanels}
                     onCheckedChange={async (checked) => {
-                      const next = await updateSettings({ liquidGlassEnabled: checked });
+                      const next = await updateSettings({ translucentPanels: checked });
                       setState(next);
                     }}
                   />
@@ -670,19 +564,19 @@ const OptionsApp: React.FC = () => {
 
                 <div className="aclg-setting-row">
                   <div className="aclg-setting-info">
-                    <p className="aclg-setting-label">Glass Intensity</p>
+                    <p className="aclg-setting-label">Blur Intensity</p>
                     <p className="aclg-setting-help">
                       Controls blur radius and surface translucency across panels.
                     </p>
                   </div>
-                  <div className="aclg-segmented-row" role="group" aria-label="Glass intensity">
-                    {(["subtle", "balanced", "vivid"] as const).map((level: GlassIntensity) => (
+                  <div className="aclg-segmented-row" role="group" aria-label="Blur intensity">
+                    {(["subtle", "balanced", "vivid"] as const).map((level: BlurIntensity) => (
                       <button
                         key={level}
                         type="button"
-                        aria-pressed={settings.glassIntensity === level}
+                        aria-pressed={settings.blurIntensity === level}
                         onClick={async () => {
-                          const next = await updateSettings({ glassIntensity: level });
+                          const next = await updateSettings({ blurIntensity: level });
                           setState(next);
                         }}
                       >
@@ -699,7 +593,7 @@ const OptionsApp: React.FC = () => {
                       Smooth spring press responses, message entrances, and ambient transitions.
                     </p>
                   </div>
-                  <GlassSwitch
+                  <ThemeSwitch
                     checked={settings.animationsEnabled}
                     onCheckedChange={async (checked) => {
                       const next = await updateSettings({ animationsEnabled: checked });
@@ -715,7 +609,7 @@ const OptionsApp: React.FC = () => {
                       Replaces Adobe Connect&apos;s top-bar room logo with the ACT+ emblem colored to match the active theme.
                     </p>
                   </div>
-                  <GlassSwitch
+                  <ThemeSwitch
                     checked={settings.replaceRoomLogo}
                     onCheckedChange={async (checked) => {
                       const next = await updateSettings({ replaceRoomLogo: checked });
@@ -850,7 +744,7 @@ const OptionsApp: React.FC = () => {
                       Master switch across all Adobe Connect servers. Turning this off restores original DOM styling instantly.
                     </p>
                   </div>
-                  <GlassSwitch
+                  <ThemeSwitch
                     checked={settings.globalEnabled}
                     onCheckedChange={async (checked) => {
                       const next = await updateSettings({ globalEnabled: checked });
@@ -885,7 +779,7 @@ const OptionsApp: React.FC = () => {
                           </div>
                         </div>
                         <div className="aclg-site-actions">
-                          <GlassSwitch
+                          <ThemeSwitch
                             checked={cfg.enabled}
                             onCheckedChange={async (checked) => {
                               const next = await setOriginEnabled(cfg.origin, checked);
@@ -967,10 +861,10 @@ const OptionsApp: React.FC = () => {
                   <div className="aclg-setting-info">
                     <p className="aclg-setting-label">Performance-Friendly Mode</p>
                     <p className="aclg-setting-help">
-                      Caps active glass surfaces (max 8), reduces blur radius, and disables pointer-tracking glints during heavy screen shares.
+                      Reduces backdrop blur radius for lighter GPU usage during heavy screen shares.
                     </p>
                   </div>
-                  <GlassSwitch
+                  <ThemeSwitch
                     checked={settings.performanceMode}
                     onCheckedChange={async (checked) => {
                       const next = await updateSettings({ performanceMode: checked });
@@ -983,10 +877,10 @@ const OptionsApp: React.FC = () => {
                   <div className="aclg-setting-info">
                     <p className="aclg-setting-label">Reduced Motion</p>
                     <p className="aclg-setting-help">
-                      Disables gel press springs, glint transitions, and glitch flicker effects.
+                      Disables hover/press transitions and panel animations.
                     </p>
                   </div>
-                  <GlassSwitch
+                  <ThemeSwitch
                     checked={settings.reducedMotion}
                     onCheckedChange={async (checked) => {
                       const next = await updateSettings({ reducedMotion: checked });
@@ -1002,7 +896,7 @@ const OptionsApp: React.FC = () => {
                       Replaces backdrop-filter blur with crisp semi-opaque layered ACT+ surfaces.
                     </p>
                   </div>
-                  <GlassSwitch
+                  <ThemeSwitch
                     checked={settings.transparencyFallback}
                     onCheckedChange={async (checked) => {
                       const next = await updateSettings({ transparencyFallback: checked });
@@ -1018,7 +912,7 @@ const OptionsApp: React.FC = () => {
                       Logs frame classification and theme sync diagnostics to the browser console.
                     </p>
                   </div>
-                  <GlassSwitch
+                  <ThemeSwitch
                     checked={settings.debugMode}
                     onCheckedChange={async (checked) => {
                       const next = await updateSettings({ debugMode: checked });
@@ -1037,7 +931,7 @@ const OptionsApp: React.FC = () => {
           {toastMsg}
         </div>
       )}
-    </GlassScene>
+    </div>
   );
 };
 

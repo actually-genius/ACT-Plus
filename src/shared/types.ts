@@ -23,7 +23,7 @@ export type ThemeFamily =
   | "boring";
 
 export type BoardMode = "original" | "inverted" | "match-theme";
-export type GlassIntensity = "subtle" | "balanced" | "vivid";
+export type BlurIntensity = "subtle" | "balanced" | "vivid";
 
 export interface ThemeTokens {
   colorScheme: "dark" | "light";
@@ -41,8 +41,8 @@ export interface ThemeTokens {
   negative: string;
   tickSeen: string;
   shadow: string;
-  glassBg: string;
-  glassBorder: string;
+  surfaceBg: string;
+  surfaceBorder: string;
   msgAccentBg: string;
   msgAccentFg: string;
   msgAccentFgMuted: string;
@@ -85,8 +85,8 @@ export interface OriginConfig {
 export interface ExtensionSettings {
   globalEnabled: boolean;
   boardMode: BoardMode;
-  liquidGlassEnabled: boolean;
-  glassIntensity: GlassIntensity;
+  translucentPanels: boolean;
+  blurIntensity: BlurIntensity;
   animationsEnabled: boolean;
   performanceMode: boolean;
   reducedMotion: boolean;

@@ -42,8 +42,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#f87171",
     tickSeen: "#c084fc",
     shadow: "0 16px 45px rgb(0 0 0 / 50%)",
-    glassBg: "rgba(18, 11, 34, 0.78)",
-    glassBorder: "rgba(168, 85, 247, 0.25)",
+    surfaceBg: "rgba(18, 11, 34, 0.78)",
+    surfaceBorder: "rgba(168, 85, 247, 0.25)",
     msgAccentBg: "#9333ea",
     msgAccentFg: "#ffffff",
     msgAccentFgMuted: "#f3e8ff",
@@ -74,8 +74,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#ef4444",
     tickSeen: "#7c3aed",
     shadow: "0 16px 45px rgb(139 92 246 / 10%)",
-    glassBg: "rgba(255, 255, 255, 0.74)",
-    glassBorder: "rgba(139, 92, 246, 0.2)",
+    surfaceBg: "rgba(255, 255, 255, 0.74)",
+    surfaceBorder: "rgba(139, 92, 246, 0.2)",
     msgAccentBg: "#7c3aed",
     msgAccentFg: "#ffffff",
     msgAccentFgMuted: "#f3e8ff",
@@ -106,8 +106,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#ef4444",
     tickSeen: "#fafafa",
     shadow: "0 16px 45px rgb(0 0 0 / 55%)",
-    glassBg: "rgba(18, 18, 20, 0.8)",
-    glassBorder: "rgba(255, 255, 255, 0.12)",
+    surfaceBg: "rgba(18, 18, 20, 0.8)",
+    surfaceBorder: "rgba(255, 255, 255, 0.12)",
     msgAccentBg: "#e4e4e7",
     msgAccentFg: "#09090b",
     msgAccentFgMuted: "#27272a",
@@ -138,8 +138,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#dc2626",
     tickSeen: "#09090b",
     shadow: "0 16px 45px rgb(0 0 0 / 7%)",
-    glassBg: "rgba(255, 255, 255, 0.8)",
-    glassBorder: "rgba(0, 0, 0, 0.08)",
+    surfaceBg: "rgba(255, 255, 255, 0.8)",
+    surfaceBorder: "rgba(0, 0, 0, 0.08)",
     msgAccentBg: "#09090b",
     msgAccentFg: "#ffffff",
     msgAccentFgMuted: "#e4e4e7",
@@ -170,8 +170,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#a84d46",
     tickSeen: "#a94730",
     shadow: "0 16px 45px rgb(68 39 32 / 9%)",
-    glassBg: "rgba(255, 250, 248, 0.76)",
-    glassBorder: "rgba(200, 94, 67, 0.2)",
+    surfaceBg: "rgba(255, 250, 248, 0.76)",
+    surfaceBorder: "rgba(200, 94, 67, 0.2)",
     msgAccentBg: "#a94730",
     msgAccentFg: "#ffffff",
     msgAccentFgMuted: "#ffedd5",
@@ -202,8 +202,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#f87171",
     tickSeen: "#fb923c",
     shadow: "0 16px 45px rgb(0 0 0 / 45%)",
-    glassBg: "rgba(34, 20, 16, 0.78)",
-    glassBorder: "rgba(251, 146, 60, 0.25)",
+    surfaceBg: "rgba(34, 20, 16, 0.78)",
+    surfaceBorder: "rgba(251, 146, 60, 0.25)",
     msgAccentBg: "#fb923c",
     msgAccentFg: "#170d0a",
     msgAccentFgMuted: "#221410",
@@ -234,8 +234,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#a84d46",
     tickSeen: "#286580",
     shadow: "0 16px 45px rgb(28 57 68 / 9%)",
-    glassBg: "rgba(251, 254, 255, 0.76)",
-    glassBorder: "rgba(56, 127, 158, 0.2)",
+    surfaceBg: "rgba(251, 254, 255, 0.76)",
+    surfaceBorder: "rgba(56, 127, 158, 0.2)",
     msgAccentBg: "#286580",
     msgAccentFg: "#ffffff",
     msgAccentFgMuted: "#e0f2fe",
@@ -266,8 +266,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#f87171",
     tickSeen: "#38bdf8",
     shadow: "0 16px 45px rgb(0 0 0 / 45%)",
-    glassBg: "rgba(12, 32, 45, 0.78)",
-    glassBorder: "rgba(56, 189, 248, 0.25)",
+    surfaceBg: "rgba(12, 32, 45, 0.78)",
+    surfaceBorder: "rgba(56, 189, 248, 0.25)",
     msgAccentBg: "#38bdf8",
     msgAccentFg: "#07151e",
     msgAccentFgMuted: "#0c202d",
@@ -298,8 +298,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#a84d46",
     tickSeen: "#396947",
     shadow: "0 16px 45px rgb(38 58 39 / 9%)",
-    glassBg: "rgba(252, 254, 251, 0.76)",
-    glassBorder: "rgba(78, 128, 94, 0.2)",
+    surfaceBg: "rgba(252, 254, 251, 0.76)",
+    surfaceBorder: "rgba(78, 128, 94, 0.2)",
     msgAccentBg: "#396947",
     msgAccentFg: "#ffffff",
     msgAccentFgMuted: "#e0f2e6",
@@ -330,8 +330,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#f87171",
     tickSeen: "#4ade80",
     shadow: "0 16px 45px rgb(0 0 0 / 45%)",
-    glassBg: "rgba(12, 33, 20, 0.78)",
-    glassBorder: "rgba(74, 222, 128, 0.25)",
+    surfaceBg: "rgba(12, 33, 20, 0.78)",
+    surfaceBorder: "rgba(74, 222, 128, 0.25)",
     msgAccentBg: "#4ade80",
     msgAccentFg: "#06160d",
     msgAccentFgMuted: "#0c2114",
@@ -362,8 +362,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#a84d46",
     tickSeen: "#876115",
     shadow: "0 16px 45px rgb(65 52 28 / 9%)",
-    glassBg: "rgba(255, 253, 248, 0.76)",
-    glassBorder: "rgba(168, 121, 32, 0.2)",
+    surfaceBg: "rgba(255, 253, 248, 0.76)",
+    surfaceBorder: "rgba(168, 121, 32, 0.2)",
     msgAccentBg: "#876115",
     msgAccentFg: "#ffffff",
     msgAccentFgMuted: "#fef3c7",
@@ -394,8 +394,8 @@ export const THEME_TOKENS: Record<ConcreteThemeId, ThemeTokens> = {
     negative: "#f87171",
     tickSeen: "#facc15",
     shadow: "0 16px 45px rgb(0 0 0 / 45%)",
-    glassBg: "rgba(34, 28, 8, 0.78)",
-    glassBorder: "rgba(250, 204, 21, 0.25)",
+    surfaceBg: "rgba(34, 28, 8, 0.78)",
+    surfaceBorder: "rgba(250, 204, 21, 0.25)",
     msgAccentBg: "#facc15",
     msgAccentFg: "#161205",
     msgAccentFgMuted: "#221c08",
@@ -498,17 +498,17 @@ export function getThemeDefinition(themeId: ThemeId): ThemeDefinition {
 
 export function getThemeCssVariables(
   themeId: ConcreteThemeId,
-  glassIntensity: "subtle" | "balanced" | "vivid" = "balanced"
+  blurIntensity: "subtle" | "balanced" | "vivid" = "balanced"
 ): Record<string, string> {
   const t = THEME_TOKENS[themeId];
   const isLight = t.colorScheme === "light";
 
-  const glassAlpha =
-    glassIntensity === "subtle"
+  const surfaceAlpha =
+    blurIntensity === "subtle"
       ? isLight
         ? "84%"
         : "86%"
-      : glassIntensity === "vivid"
+      : blurIntensity === "vivid"
         ? isLight
           ? "58%"
           : "60%"
@@ -517,17 +517,17 @@ export function getThemeCssVariables(
           : "74%";
 
   const blurPx =
-    glassIntensity === "subtle"
+    blurIntensity === "subtle"
       ? "14px"
-      : glassIntensity === "vivid"
+      : blurIntensity === "vivid"
         ? "30px"
         : "22px";
 
-  const specularTop = isLight
+  const highlightTop = isLight
     ? "rgba(255, 255, 255, 0.85)"
     : "rgba(255, 255, 255, 0.24)";
 
-  const specularBottom = isLight
+  const highlightBottom = isLight
     ? "rgba(255, 255, 255, 0.35)"
     : "rgba(255, 255, 255, 0.06)";
 
@@ -546,12 +546,12 @@ export function getThemeCssVariables(
     "--aclg-negative": t.negative,
     "--aclg-tick-seen": t.tickSeen,
     "--aclg-shadow": t.shadow,
-    "--aclg-glass-bg": `color-mix(in srgb, ${t.paperRaised} ${glassAlpha}, transparent)`,
-    "--aclg-glass-bg-elevated": `color-mix(in srgb, ${t.paper} ${glassAlpha}, transparent)`,
-    "--aclg-glass-border": t.glassBorder,
-    "--aclg-glass-blur": blurPx,
-    "--aclg-glass-specular-top": specularTop,
-    "--aclg-glass-specular-bottom": specularBottom,
+    "--aclg-surface-bg": `color-mix(in srgb, ${t.paperRaised} ${surfaceAlpha}, transparent)`,
+    "--aclg-surface-bg-elevated": `color-mix(in srgb, ${t.paper} ${surfaceAlpha}, transparent)`,
+    "--aclg-surface-border": t.surfaceBorder,
+    "--aclg-surface-blur": blurPx,
+    "--aclg-surface-highlight-top": highlightTop,
+    "--aclg-surface-highlight-bottom": highlightBottom,
     "--aclg-msg-accent-bg": t.msgAccentBg,
     "--aclg-msg-accent-fg": t.msgAccentFg,
     "--aclg-msg-accent-fg-muted": t.msgAccentFgMuted,

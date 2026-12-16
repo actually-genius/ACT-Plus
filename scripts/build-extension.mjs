@@ -12,33 +12,6 @@ const distDir = path.join(rootDir, "dist");
 
 const watchMode = process.argv.includes("--watch");
 
-/**
- * Firefox WebExtension content scripts run in an Xray sandbox compartment where
- * `ctx.putImageData(new ImageData(rgba, w, h), 0, 0)` throws InvalidStateError
- * when `rgba` is a sandbox Uint8ClampedArray. Wrapping that call in try/catch
- * lets glassy-liquid fall back cleanly to its built-in pure-JS encodePng().
- */
-function glassyFirefoxPngPlugin() {
-  return {
-    name: "aclg-glassy-firefox-png-fallback",
-    transform(code, id) {
-      const normalized = id.replace(/\\/g, "/");
-      if (!normalized.endsWith("glassy-liquid/dist/core/png.js")) {
-        return null;
-      }
-      const target = `      if (ctx) {\n        ctx.putImageData(new ImageData(rgba, width, height), 0, 0);\n        const url = scratch.toDataURL("image/png");\n        if (url.startsWith("data:image/png")) return url;\n      }`;
-      const replacement = `      if (ctx) {\n        try {\n          ctx.putImageData(new ImageData(rgba, width, height), 0, 0);\n          const url = scratch.toDataURL("image/png");\n          if (url.startsWith("data:image/png")) return url;\n        } catch {\n          // Fall back to built-in encodePng() in Firefox content-script compartments\n        }\n      }`;
-      if (!code.includes(target)) {
-        throw new Error("Expected pngDataUrl putImageData block not found in glassy-liquid/dist/core/png.js");
-      }
-      return {
-        code: code.replace(target, replacement),
-        map: null,
-      };
-    },
-  };
-}
-
 function copyRecursive(src, dest) {
   if (!fs.existsSync(src)) return;
   const stat = fs.statSync(src);
@@ -73,7 +46,7 @@ async function runBuild() {
     configFile: false,
     root: rootDir,
     publicDir: false,
-    plugins: [glassyFirefoxPngPlugin(), react()],
+    plugins: [react()],
     resolve: { alias: resolveAlias },
     define: {
       "process.env.NODE_ENV": JSON.stringify("production"),
@@ -135,7 +108,7 @@ async function runBuild() {
     },
   });
 
-  // 3. Extension Pages (Popup & Options HTML + React + glassy-liquid)
+  // 3. Extension Pages (Popup & Options HTML + React)
   await build({
     configFile: false,
     root: srcDir,

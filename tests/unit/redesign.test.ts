@@ -77,11 +77,11 @@ describe("Adobe Connect Redesign Modules (Theme, Whiteboard, Chat, Icons)", () =
     expect(container.classList.contains("spectrum--light")).toBe(false);
 
     // Switch to light theme
-    applyThemeToDocument(doc, "ocean", { ...DEFAULT_SETTINGS, glassIntensity: "vivid" });
+    applyThemeToDocument(doc, "ocean", { ...DEFAULT_SETTINGS, blurIntensity: "vivid" });
     expect(root.getAttribute(DATA_ATTR_THEME)).toBe("ocean");
     expect(root.getAttribute(DATA_ATTR_MODE)).toBe("light");
     expect(root.hasAttribute(DATA_ATTR_GLITCH)).toBe(false);
-    expect(root.style.getPropertyValue("--aclg-glass-blur")).toBe("30px");
+    expect(root.style.getPropertyValue("--aclg-surface-blur")).toBe("30px");
     expect(container.classList.contains("spectrum--light")).toBe(true);
     expect(container.classList.contains("spectrum--darkest")).toBe(false);
 
@@ -376,5 +376,62 @@ describe("Adobe Connect Redesign Modules (Theme, Whiteboard, Chat, Icons)", () =
     // Cleanup removes button
     restoreChatPod(doc);
     expect(doc.querySelector(".aclg-chat-stick-btn")).toBeNull();
+  });
+
+  it("collapses attendees into a clickable button and expands chat to full column by default", () => {
+    const doc = loadMeetingIntoDocument();
+    for (const p of Array.from(doc.querySelectorAll<HTMLElement>('[id^="connectPod"]'))) {
+      if (p.id !== "connectPod1" && p.id !== "connectPod2" && p.id !== "connectPod3") {
+        p.remove();
+      }
+    }
+
+    const stage = doc.createElement("div");
+    stage.style.width = "1440px";
+    stage.getBoundingClientRect = () =>
+      ({ left: 0, top: 48, width: 1440, height: 760, right: 1440, bottom: 808 } as DOMRect);
+
+    const sharePod = doc.getElementById("connectPod3")!;
+    const attPod = doc.getElementById("connectPod2")!;
+    const chatPod = doc.getElementById("connectPod1")!;
+    stage.append(sharePod, attPod, chatPod);
+    doc.getElementById("container")!.appendChild(stage);
+
+    sharePod.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 1000, height: 760, right: 1000, bottom: 760 } as DOMRect);
+    attPod.getBoundingClientRect = () =>
+      ({ left: 1008, top: 0, width: 424, height: 340, right: 1432, bottom: 340 } as DOMRect);
+    chatPod.getBoundingClientRect = () =>
+      ({ left: 1008, top: 348, width: 424, height: 412, right: 1432, bottom: 760 } as DOMRect);
+
+    syncWorkspaceLayout(doc, "https://example.edu");
+
+    // Attendees collapsed by default; chat fills full column height
+    expect(attPod.getAttribute("data-aclg-attendees-collapsed")).toBe("true");
+    expect(chatPod.getAttribute("data-aclg-chat-expanded")).toBe("true");
+    expect(chatPod.style.top).toBe("8px");
+    expect(chatPod.style.height).toBe("calc(100% - 16px)");
+
+    const toggleBtn = doc.querySelector<HTMLButtonElement>(".aclg-attendees-toggle-btn");
+    expect(toggleBtn).not.toBeNull();
+    expect(toggleBtn?.getAttribute("data-aclg-open")).toBe("false");
+    expect(toggleBtn?.querySelector("svg")).not.toBeNull();
+    expect(toggleBtn?.textContent?.trim()).toBe("");
+    expect(toggleBtn?.getAttribute("aria-label")).toMatch(/Attendees/i);
+
+    // Clicking button opens attendees popover drawer on top of chat; clicking again closes it
+    toggleBtn!.click();
+    expect(toggleBtn?.getAttribute("data-aclg-open")).toBe("true");
+    expect(attPod.hasAttribute("data-aclg-attendees-collapsed")).toBe(false);
+    expect(attPod.getAttribute("data-aclg-attendees-popover")).toBe("true");
+    expect(Number(attPod.style.zIndex)).toBeGreaterThan(Number(chatPod.style.zIndex || "0"));
+
+    toggleBtn!.click();
+    expect(toggleBtn?.getAttribute("data-aclg-open")).toBe("false");
+    expect(attPod.getAttribute("data-aclg-attendees-collapsed")).toBe("true");
+
+    restoreWorkspaceLayout(doc);
+    expect(doc.querySelector(".aclg-attendees-toggle-btn")).toBeNull();
+    expect(attPod.hasAttribute("data-aclg-attendees-collapsed")).toBe(false);
   });
 });

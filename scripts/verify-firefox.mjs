@@ -305,7 +305,9 @@ async function main() {
         theme: document.documentElement.getAttribute("data-aclg-theme"),
         mode: document.documentElement.getAttribute("data-aclg-mode"),
         modalGone: !document.getElementById("aclg-extension-shadow-host"),
-        glassCount: document.querySelectorAll("gl-fx").length
+        attendeesCollapsed: document.getElementById("connectPod2")?.getAttribute("data-aclg-attendees-collapsed"),
+        chatExpanded: document.getElementById("connectPod1")?.getAttribute("data-aclg-chat-expanded"),
+        hasAttendeesBtn: !!document.querySelector(".aclg-attendees-toggle-btn")
       };
       `
     );
@@ -313,7 +315,9 @@ async function main() {
     assert(appliedTheme.theme === "ocean-dark", "Theme updated to ocean-dark");
     assert(appliedTheme.mode === "dark", "Mode updated to dark");
     assert(appliedTheme.modalGone, "Onboarding modal dismissed after confirm");
-    assert(appliedTheme.glassCount > 0, "glassy-liquid <gl-fx> mounted on Firefox DOM");
+    assert(appliedTheme.attendeesCollapsed === "true", "Attendees pod collapsed by default");
+    assert(appliedTheme.chatExpanded === "true", "Chat pod expands to full column by default");
+    assert(appliedTheme.hasAttendeesBtn, "Clickable Attendees button mounted in toolbar");
 
     // 3. Reload Origin A -> onboarding modal MUST NOT reappear, theme MUST persist
     await client.send("WebDriver:Navigate", { url: originAUrl });
@@ -350,6 +354,7 @@ async function main() {
       await new Promise(r => setTimeout(r, 80));
       const fsIconOff = fsBtn.getAttribute("data-aclg-icon");
       const inputRect = chatInput.getBoundingClientRect();
+      const typingRect = typingContainer.getBoundingClientRect();
       const composeRect = chatCompose.getBoundingClientRect();
       const tabBarRect = chatTabBar.getBoundingClientRect();
       const tabRect = chatTabSelected.getBoundingClientRect();
@@ -357,6 +362,46 @@ async function main() {
       const menuBtnRect = leftMenuBtn.getBoundingClientRect();
       const attendeeSpan1 = document.getElementById("attendeeItemUserNameSpan-1");
       const attendeeSpan1Border = getComputedStyle(attendeeSpan1).borderBottomStyle;
+      const attendeesBtn = document.querySelector(".aclg-attendees-toggle-btn");
+      const attendeesBtnIconOnly = !!attendeesBtn.querySelector("svg") && attendeesBtn.textContent.trim() === "";
+      // Even if Adobe Connect bumped chatPod's inline z-index, attendees popover MUST render on top of chat
+      chatPod.closest('[id^="connectPod"]').style.zIndex = "500";
+      attendeesBtn.click();
+      await new Promise(r => setTimeout(r, 60));
+      const attPod = document.getElementById("connectPod2");
+      const attPopoverOpen = attPod.getAttribute("data-aclg-attendees-popover");
+      const attRect = attendeeSpan1.getBoundingClientRect();
+      const attHit = document.elementFromPoint(attRect.left + 8, attRect.top + 6);
+      const attendeesOnTopOfChat = attPod.contains(attHit);
+      const lastAttRowBg = getComputedStyle(document.querySelector(".attendeeItemContainer2TopBottomBorder--test1")).backgroundColor;
+      const attRowRect = document.getElementById("attendeeItemDiv-2").getBoundingClientRect();
+      // Check popover menu has single outer border (no nested menu border) & sits above drawer
+      const pop = document.getElementById("actionsPopover");
+      pop.hidden = false;
+      const popMenu = pop.querySelector('[role="menu"]');
+      const popBorderTop = getComputedStyle(pop).borderTopWidth;
+      const popMenuBorderTop = getComputedStyle(popMenu).borderTopWidth;
+      const popMenuBg = getComputedStyle(popMenu).backgroundColor;
+      const popZ = Number.parseInt(getComputedStyle(pop).zIndex, 10) || 0;
+      pop.hidden = true;
+      // Verify feedback modal renders ABOVE .podsNormalTransparent and stays clickable
+      const stageRoot = document.querySelector(".stageRoot");
+      stageRoot.classList.add("podsNormal--test1", "podsNormalTransparent");
+      const fbDialog = document.createElement("div");
+      fbDialog.className = "spectrum-Dialog feedbackModal";
+      fbDialog.setAttribute("role", "dialog");
+      fbDialog.style.cssText = "position: fixed; top: 120px; left: 200px; width: 260px; height: 140px;";
+      const fbClose = document.createElement("button");
+      fbClose.id = "fbCloseTestBtn";
+      fbClose.textContent = "Close Feedback";
+      fbDialog.appendChild(fbClose);
+      document.body.appendChild(fbDialog);
+      const fbRect = fbClose.getBoundingClientRect();
+      const topHit = document.elementFromPoint(fbRect.left + 10, fbRect.top + 10);
+      const feedbackClickable = topHit === fbClose || fbClose.contains(topHit);
+      fbDialog.remove();
+      stageRoot.classList.remove("podsNormal--test1", "podsNormalTransparent");
+      attendeesBtn.click();
       const stickBtn = document.querySelector(".aclg-chat-stick-btn");
       const podRect = chatPod.getBoundingClientRect();
       const micRect = micBtn.getBoundingClientRect();
@@ -374,6 +419,14 @@ async function main() {
         inputFitsInPod: inputRect.bottom <= podRect.bottom + 2 && inputRect.bottom <= window.innerHeight,
         inputCenteredInCompose: Math.abs(inputCenterY - composeCenterY) <= 4,
         typingContainerBg: getComputedStyle(typingContainer).backgroundColor,
+        typingAboveCompose: typingRect.bottom <= composeRect.top + 1,
+        attPopoverOpen,
+        attendeesBtnIconOnly,
+        attendeesOnTopOfChat,
+        lastAttRowBg,
+        attRowHeightOk: attRowRect.height >= 24 && attRowRect.height <= 36,
+        popoverSingleBorder: popBorderTop !== "0px" && popMenuBorderTop === "0px" && popMenuBg === "rgba(0, 0, 0, 0)" && popZ > 9500,
+        feedbackClickable,
         bottomBarBg: getComputedStyle(bottomBar).backgroundColor,
         pageControlsBg: getComputedStyle(pageControls).backgroundColor,
         tabInsideBar: tabRect.top >= tabBarRect.top - 1 && tabRect.bottom <= tabBarRect.bottom + 1 && tabRect.left >= tabBarRect.left - 1 && tabRect.right <= tabBarRect.right + 1,
@@ -396,8 +449,16 @@ async function main() {
     assert(reloadCheck.inputFitsInPod, "Chat typing area stays completely inside pod and viewport");
     assert(reloadCheck.inputCenteredInCompose, "chatTypingArea centered vertically inside chatComposeArea");
     assert(reloadCheck.typingContainerBg === "rgba(0, 0, 0, 0)", "chatWhoIsTypingAreaContainer is transparent");
+    assert(reloadCheck.typingAboveCompose, "chatWhoIsTypingAreaContainer sits strictly above chatComposeArea");
+    assert(reloadCheck.attPopoverOpen === "true", "Clicking Attendees button opens floating Attendees drawer");
+    assert(reloadCheck.attendeesBtnIconOnly, "Attendees button uses icon logo only without text");
+    assert(reloadCheck.attendeesOnTopOfChat, "Attendees drawer sits visually & interactively on top of Chat");
+    assert(reloadCheck.lastAttRowBg === "rgba(0, 0, 0, 0)", "Last attendee row is transparent (no white background)");
+    assert(reloadCheck.attRowHeightOk, "Attendee row keeps compact 31px ReactVirtualized height (never stretches to 100%)");
+    assert(reloadCheck.popoverSingleBorder, "Spectrum popover menu renders single outer border above attendees drawer");
+    assert(reloadCheck.feedbackClickable, "Feedback dialog renders above podsNormalTransparent and stays clickable");
     assert(reloadCheck.bottomBarBg === "rgba(0, 0, 0, 0)", "contentPodBottomBar is transparent");
-    assert(reloadCheck.pageControlsBg !== "rgba(0, 0, 0, 0)", "pageControls pill keeps glass background");
+    assert(reloadCheck.pageControlsBg !== "rgba(0, 0, 0, 0)", "pageControls pill keeps themed translucent background");
     assert(reloadCheck.tabInsideBar && reloadCheck.tabColor !== "rgba(0, 0, 0, 0)", "chatTabBar tabs contained and readable");
     assert(reloadCheck.hasActLogo, "roomLogoImage replaced with ACT+ SVG logo");
     assert(reloadCheck.logoPushesButtons, "ACT+ logo takes full width and pushes buttons right without overlap");
@@ -503,8 +564,7 @@ async function main() {
           `const r = document.getElementById("root");
            return r && r.textContent && r.textContent.includes("ACT+") ? {
              len: r.textContent.length,
-             hasPlum: /\\bPlum\\b|Midnight/i.test(r.textContent),
-             hasGlScene: !!document.querySelector("glass-scene")
+             hasPlum: /\\bPlum\\b|Midnight/i.test(r.textContent)
            } : null;`
         ),
       "Popup UI mount in Firefox"
@@ -521,8 +581,7 @@ async function main() {
            return r && r.textContent && r.textContent.includes("Appearance") && r.textContent.includes("Whiteboard") ? {
              hasGeneral: r.textContent.includes("General"),
              hasAdvanced: r.textContent.includes("Advanced"),
-             hasPlum: /\\bPlum\\b|Midnight/i.test(r.textContent),
-             hasGlScene: !!document.querySelector("glass-scene")
+             hasPlum: /\\bPlum\\b|Midnight/i.test(r.textContent)
            } : null;`
         ),
       "Options UI mount in Firefox"
@@ -592,15 +651,15 @@ async function main() {
       client,
       `return {
         active: document.documentElement.getAttribute("data-aclg-active"),
-        glFx: document.querySelectorAll("gl-fx").length,
         aclgIcons: document.querySelectorAll("[data-aclg-icon]").length,
+        hasAttendeesBtn: !!document.querySelector(".aclg-attendees-toggle-btn"),
         hasSpectrumLight: document.getElementById("container")?.classList.contains("spectrum--light")
       };`
     );
     console.log("[firefox] Restored original check:", restoredCheck);
     assert(restoredCheck.active === null, "Extension disabled cleanly");
-    assert(restoredCheck.glFx === 0, "All gl-fx removed");
     assert(restoredCheck.aclgIcons === 0, "All injected icons removed");
+    assert(!restoredCheck.hasAttendeesBtn, "Attendees toggle button removed on disable");
     assert(restoredCheck.hasSpectrumLight === true, "Original Spectrum light class restored");
 
     assert(externalHits.length === 0, `Unexpected external hits on fixture server: ${externalHits}`);

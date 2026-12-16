@@ -1,5 +1,5 @@
 /*
- * ACT+ (Adobe Connect Theme Plus) — iOS 26 Liquid Glass Layout & Component Styles
+ * ACT+ (Adobe Connect Theme Plus) — Modern Layout & Component Styles
  * Strictly scoped under html[data-aclg-active="true"] so non-Connect pages and
  * disabled state leave zero styling footprint.
  */
@@ -150,17 +150,17 @@ html[data-aclg-active="true"] [dir="rtl"] {
    ========================================================================== */
 
 html[data-aclg-active="true"] :is([class^="actionBar--"], [class*=" actionBar--"]) {
-  background: var(--aclg-glass-bg) !important;
-  border-bottom: 1px solid var(--aclg-glass-border) !important;
+  background: var(--aclg-surface-bg) !important;
+  border-bottom: 1px solid var(--aclg-surface-border) !important;
   border-top: none !important;
   border-left: none !important;
   border-right: none !important;
   border-radius: 0 0 16px 16px !important;
   box-shadow:
-    inset 0 1px 0 var(--aclg-glass-specular-top),
-    inset 0 -1px 0 var(--aclg-glass-specular-bottom),
+    inset 0 1px 0 var(--aclg-surface-highlight-top),
+    inset 0 -1px 0 var(--aclg-surface-highlight-bottom),
     0 6px 20px rgb(0 0 0 / 16%) !important;
-  backdrop-filter: blur(var(--aclg-glass-blur)) saturate(1.45);
+  backdrop-filter: blur(var(--aclg-surface-blur)) saturate(1.45);
   color: var(--aclg-ink) !important;
   display: flex !important;
   align-items: center !important;
@@ -259,7 +259,7 @@ html[data-aclg-active="true"] :is(
   vertical-align: middle !important;
 }
 
-/* Keep split dropdown wrapper clean as a cohesive iOS 26 pill control group */
+/* Keep split dropdown wrapper clean as a cohesive pill control group */
 html[data-aclg-active="true"] :is(
   [class^="centrePaneMeetingDropDown--"],
   [class*=" centrePaneMeetingDropDown--"]
@@ -425,11 +425,11 @@ html[data-aclg-active="true"] :is(
    ========================================================================== */
 
 html[data-aclg-active="true"] :is([class^="layoutBar--"], [class*=" layoutBar--"]) {
-  background: var(--aclg-glass-bg) !important;
-  border: 1px solid var(--aclg-glass-border) !important;
+  background: var(--aclg-surface-bg) !important;
+  border: 1px solid var(--aclg-surface-border) !important;
   border-radius: 14px !important;
   box-shadow: var(--aclg-shadow) !important;
-  backdrop-filter: blur(var(--aclg-glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--aclg-surface-blur)) saturate(1.4);
   color: var(--aclg-ink) !important;
   margin: 0 !important;
   padding: 4px !important;
@@ -468,10 +468,10 @@ html[data-aclg-active="true"] :is([class^="podOutline--"], [class*=" podOutline-
 
 html[data-aclg-active="true"] :is([id^="connectPod"], [class^="pod--"], [class*=" pod--"]) {
   border-radius: 16px !important;
-  background: var(--aclg-glass-bg-elevated) !important;
-  border: 1px solid var(--aclg-glass-border) !important;
+  background: var(--aclg-surface-bg-elevated) !important;
+  border: 1px solid var(--aclg-surface-border) !important;
   box-shadow:
-    inset 0 1px 0 var(--aclg-glass-specular-top),
+    inset 0 1px 0 var(--aclg-surface-highlight-top),
     var(--aclg-shadow) !important;
   box-sizing: border-box !important;
   color: var(--aclg-ink) !important;
@@ -489,7 +489,7 @@ html[data-aclg-active="true"] :is([id^="connectPod"], [class^="pod--"], [class*=
 html[data-aclg-active="true"] :is([class^="podPrimaryBar--"], [class*=" podPrimaryBar--"]) {
   background: color-mix(in srgb, var(--aclg-paper-raised) 84%, transparent) !important;
   border-bottom: 1px solid var(--aclg-line) !important;
-  backdrop-filter: blur(calc(var(--aclg-glass-blur) * 0.7)) saturate(1.3);
+  backdrop-filter: blur(calc(var(--aclg-surface-blur) * 0.7)) saturate(1.3);
   color: var(--aclg-ink) !important;
   padding: 4px 10px !important;
   min-height: 32px !important;
@@ -515,13 +515,85 @@ html[data-aclg-active="true"] :is([class^="podTitle--"], [class*=" podTitle--"])
 html[data-aclg-active="true"] .aclg-workspace-resizer {
   position: absolute;
   width: 8px;
-  z-index: 2000;
+  z-index: 15;
   cursor: col-resize;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--aclg-radius-pill);
   transition: background-color 150ms ease;
+}
+
+/* Clickable Toolbar Icon Button & Floating Drawer for Attendees Pod */
+html[data-aclg-active="true"] .aclg-attendees-toggle-btn {
+  order: -1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  margin-inline-end: 4px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--aclg-line) !important;
+  background: color-mix(in srgb, var(--aclg-soft) 68%, transparent) !important;
+  color: var(--aclg-ink) !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+html[data-aclg-active="true"] .aclg-attendees-toggle-btn:hover {
+  background: var(--aclg-soft) !important;
+  border-color: var(--aclg-accent) !important;
+}
+
+html[data-aclg-active="true"] .aclg-attendees-toggle-btn[data-aclg-open="true"] {
+  background: var(--aclg-accent-soft) !important;
+  border-color: var(--aclg-accent) !important;
+  color: var(--aclg-accent-strong) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--aclg-accent) 35%, transparent) !important;
+}
+
+html[data-aclg-active="true"] [data-aclg-chat-expanded="true"] {
+  z-index: 2 !important;
+}
+
+html[data-aclg-active="true"] [data-aclg-attendees-collapsed="true"] {
+  display: none !important;
+}
+
+html[data-aclg-active="true"] [data-aclg-attendees-popover="true"] {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 316px !important;
+  max-width: calc(100% - 16px) !important;
+  height: min(480px, calc(100% - 16px)) !important;
+  z-index: 9500 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  border-color: color-mix(in srgb, var(--aclg-accent) 45%, var(--aclg-surface-border)) !important;
+  background: var(--aclg-paper-raised) !important;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 38%) !important;
+}
+
+/* Keep podsNormal wrapper transparent & below modals/feedback dialogs */
+html[data-aclg-active="true"] :is(
+  [class^="podsNormal--"],
+  [class*=" podsNormal--"],
+  .podsNormalTransparent
+) {
+  background: transparent !important;
+  background-color: transparent !important;
+  z-index: 1 !important;
 }
 
 html[data-aclg-active="true"] .aclg-workspace-resizer::after {
@@ -548,7 +620,7 @@ html[data-aclg-active="true"] :is([class^="shareContent--"], [class*=" shareCont
   box-sizing: border-box !important;
 }
 
-/* Transparent Content Pod Bottom Bar with Floating iOS 26 Board-Count Pill */
+/* Transparent Content Pod Bottom Bar with Floating Board-Count Pill */
 html[data-aclg-active="true"] :is([class^="contentPodBottomBar--"], [class*=" contentPodBottomBar--"]) {
   background: transparent !important;
   background-color: transparent !important;
@@ -582,8 +654,8 @@ html[data-aclg-active="true"] :is([class^="zoomControls--"], [class*=" zoomContr
 }
 
 html[data-aclg-active="true"] :is([class^="pageControls--"], [class*=" pageControls--"]) {
-  background: var(--aclg-glass-bg) !important;
-  border: 1px solid var(--aclg-glass-border) !important;
+  background: var(--aclg-surface-bg) !important;
+  border: 1px solid var(--aclg-surface-border) !important;
   border-radius: var(--aclg-radius-pill) !important;
   backdrop-filter: blur(16px) saturate(1.4);
   box-shadow: 0 6px 20px rgb(0 0 0 / 20%) !important;
@@ -688,20 +760,57 @@ html[data-aclg-active="true"] :is([class^="podContent--"], [class*=" podContent-
    5. Attendees Pod (#attendeePodContainerDiv)
    ========================================================================== */
 
+html[data-aclg-active="true"] :is([id^="connectPod"], [class^="pod--"], [class*=" pod--"]):has(#attendeePodContainerDiv) :is(
+  [class^="podContent--"],
+  [class*=" podContent--"]
+),
 html[data-aclg-active="true"] #attendeePodContainerDiv,
-html[data-aclg-active="true"] :is([class^="attendee---"], [class*=" attendee---"]) {
+html[data-aclg-active="true"] #attendeeVirtualGrid,
+html[data-aclg-active="true"] :is([class^="attendee---"], [class*=" attendee---"]),
+html[data-aclg-active="true"] #attendeePodContainerDiv :is(
+  [class*="ReactVirtualized"],
+  .ReactVirtualized__Grid,
+  .ReactVirtualized__Grid__innerScrollContainer,
+  .ReactVirtualized__Grid__innerScrollContainer > div,
+  [role="row"],
+  [role="gridcell"],
+  [role="listitem"]
+) {
   background: transparent !important;
+  background-color: transparent !important;
   color: var(--aclg-ink) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
-html[data-aclg-active="true"] :is([class^="customAccordionHeader--"], [class*=" customAccordionHeader--"]) {
+/* NOTE: customAccordionHeader* and attendeeItemContainer1--* carry ReactVirtualized
+   inline row geometry (position: absolute; top; height: 31px; width: 100%).
+   Never override height/position/top/display/padding on those outer row wrappers,
+   or attendee items stretch to 100% of the scroll container and push context menus
+   ("Start a Private Chat") down to the bottom of the screen. */
+html[data-aclg-active="true"] :is(
+  [class^="customAccordionHeader"],
+  [class*=" customAccordionHeader"]
+) {
+  box-sizing: border-box !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+
+html[data-aclg-active="true"] #attendeePodContainerDiv :is(
+  [class^="headerContainer"],
+  [class*=" headerContainer"]
+) {
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
   width: 100% !important;
-  min-height: 24px !important;
   height: 100% !important;
   background: color-mix(in srgb, var(--aclg-soft) 86%, transparent) !important;
+  background-color: color-mix(in srgb, var(--aclg-soft) 86%, transparent) !important;
   color: var(--aclg-muted) !important;
   border: none !important;
   border-radius: 8px !important;
@@ -719,21 +828,25 @@ html[data-aclg-active="true"] #attendeePodContainerDiv :is(
   [class^="attendeeItem"],
   [class*=" attendeeItem"],
   [class^="customAccordion"],
-  [class*=" customAccordion"],
-  [role="listitem"],
-  [role="row"],
-  [class^="ReactVirtualized"],
-  [class*=" ReactVirtualized"]
+  [class*=" customAccordion"]
 ) {
   border-color: transparent !important;
   box-shadow: none !important;
 }
 
 html[data-aclg-active="true"] :is(
-  [class^="attendeeItemContainer1--"],
-  [class*=" attendeeItemContainer1--"],
-  [class^="attendeeItemContainer2--"],
-  [class*=" attendeeItemContainer2--"]
+  [class^="attendeeItem--"],
+  [class*=" attendeeItem--"],
+  [class^="attendeeItemContainer"],
+  [class*=" attendeeItemContainer"]
+) {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html[data-aclg-active="true"] :is(
+  [class^="attendeeItemContainer2"],
+  [class*=" attendeeItemContainer2"]
 ) {
   box-sizing: border-box !important;
   display: flex !important;
@@ -741,6 +854,7 @@ html[data-aclg-active="true"] :is(
   width: 100% !important;
   height: 100% !important;
   background: transparent !important;
+  background-color: transparent !important;
   border: none !important;
   border-bottom: none !important;
   box-shadow: none !important;
@@ -752,10 +866,8 @@ html[data-aclg-active="true"] :is(
 }
 
 html[data-aclg-active="true"] #attendeePodContainerDiv :is(
-  [class^="attendeeItemContainer1--"],
-  [class*=" attendeeItemContainer1--"],
-  [class^="attendeeItemContainer2--"],
-  [class*=" attendeeItemContainer2--"]
+  [class^="attendeeItemContainer2"],
+  [class*=" attendeeItemContainer2"]
 ) :is([class*="Icon"], [class*="icon"], [class*="Status"], [class*="status"]) {
   display: inline-flex !important;
   align-items: center !important;
@@ -763,19 +875,24 @@ html[data-aclg-active="true"] #attendeePodContainerDiv :is(
 }
 
 html[data-aclg-active="true"] :is(
-  [class^="attendeeItemContainer1--"],
-  [class*=" attendeeItemContainer1--"],
-  [class^="attendeeItemContainer2--"],
-  [class*=" attendeeItemContainer2--"]
+  [class^="attendeeItem--"],
+  [class*=" attendeeItem--"],
+  [class^="attendeeItemContainer2"],
+  [class*=" attendeeItemContainer2"]
 ):hover {
   background: var(--aclg-soft) !important;
+  background-color: var(--aclg-soft) !important;
 }
 
 html[data-aclg-active="true"] :is(
   [class^="attendeeItemContainer2Selected--"],
-  [class*=" attendeeItemContainer2Selected--"]
+  [class*=" attendeeItemContainer2Selected--"],
+  [class^="attendeeItemContainer2TopBottomBorderSelected--"],
+  [class*=" attendeeItemContainer2TopBottomBorderSelected--"],
+  [class*="attendeeItemSelected--"]
 ) {
   background: var(--aclg-accent-soft) !important;
+  background-color: var(--aclg-accent-soft) !important;
 }
 
 html[data-aclg-active="true"] :is(
@@ -908,22 +1025,41 @@ html[data-aclg-active="true"] :is(
 }
 
 /* ==========================================================================
-   7. Dialogs, Popovers, Menus & Toasts (iOS 26 Sheets & Frosted Menus)
+   7. Dialogs, Popovers, Menus, Feedback Modals & Toasts
+   Keep modal layers strictly above .podsNormal--* / .podsNormalTransparent!
    ========================================================================== */
+
+html[data-aclg-active="true"] .spectrum-Underlay,
+html[data-aclg-active="true"] :is(
+  .spectrum-Modal-wrapper,
+  .spectrum-Modal,
+  [class^="spectrumModal--"],
+  [class*=" spectrumModal--"],
+  [class*="feedback" i]:not(button):not([role="button"]),
+  [id*="feedback" i]:not(button):not([role="button"])
+) {
+  z-index: 10000 !important;
+}
 
 html[data-aclg-active="true"] .spectrum-Underlay {
   background: rgba(0, 0, 0, 0.45) !important;
   backdrop-filter: blur(8px);
 }
 
-html[data-aclg-active="true"] :is(.spectrum-Dialog, [class^="spectrumModalDialog--"], [class*=" spectrumModalDialog--"]) {
-  background: var(--aclg-glass-bg) !important;
-  border: 1px solid var(--aclg-glass-border) !important;
+html[data-aclg-active="true"] :is(
+  .spectrum-Dialog,
+  [class^="spectrumModalDialog--"],
+  [class*=" spectrumModalDialog--"],
+  [role="dialog"]:not([id^="connectPod"]):not([class*="pod--"]):not(#aclg-extension-shadow-host)
+) {
+  z-index: 10100 !important;
+  background: var(--aclg-surface-bg) !important;
+  border: 1px solid var(--aclg-surface-border) !important;
   border-radius: 24px !important;
   box-shadow:
-    inset 0 1px 0 var(--aclg-glass-specular-top),
+    inset 0 1px 0 var(--aclg-surface-highlight-top),
     var(--aclg-shadow) !important;
-  backdrop-filter: blur(var(--aclg-glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--aclg-surface-blur)) saturate(1.5);
   color: var(--aclg-ink) !important;
 }
 
@@ -936,17 +1072,34 @@ html[data-aclg-active="true"] .spectrum-Dialog-content {
   color: var(--aclg-muted) !important;
 }
 
-html[data-aclg-active="true"] .spectrum-Popover {
-  background: var(--aclg-glass-bg) !important;
-  border: 1px solid var(--aclg-glass-border) !important;
+html[data-aclg-active="true"] :is(
+  .spectrum-Popover,
+  [class^="spectrumPopover--"],
+  [class*=" spectrumPopover--"],
+  [class^="attendeeMenu--"],
+  [class*=" attendeeMenu--"],
+  [class^="contextMenu--"],
+  [class*=" contextMenu--"]
+),
+html[data-aclg-active="true"] :not(.spectrum-Popover) > [role="menu"] {
+  z-index: 10200 !important;
+  background: var(--aclg-surface-bg) !important;
+  border: 1px solid var(--aclg-surface-border) !important;
   border-radius: 16px !important;
   box-shadow: var(--aclg-shadow) !important;
-  backdrop-filter: blur(var(--aclg-glass-blur)) saturate(1.45);
+  backdrop-filter: blur(var(--aclg-surface-blur)) saturate(1.45);
   color: var(--aclg-ink) !important;
 }
 
-html[data-aclg-active="true"] .spectrum-Menu {
+html[data-aclg-active="true"] .spectrum-Menu,
+html[data-aclg-active="true"] .spectrum-Popover [role="menu"] {
   background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
   padding: 6px !important;
 }
 
@@ -966,10 +1119,10 @@ html[data-aclg-active="true"] .spectrum-Toast,
 html[data-aclg-active="true"] :is([class^="notifierContainer--"], [class*=" notifierContainer--"]) .spectrum-Alert,
 html[data-aclg-active="true"] .spectrum-Alert {
   background: color-mix(in srgb, var(--aclg-paper) 88%, transparent) !important;
-  border: 1px solid var(--aclg-glass-border) !important;
+  border: 1px solid var(--aclg-surface-border) !important;
   border-radius: 18px !important;
   box-shadow:
-    inset 0 1px 0 var(--aclg-glass-specular-top),
+    inset 0 1px 0 var(--aclg-surface-highlight-top),
     var(--aclg-shadow) !important;
   backdrop-filter: blur(26px) saturate(1.5);
   color: var(--aclg-ink) !important;
@@ -1036,11 +1189,11 @@ html[data-aclg-active="true"] :is(
   [class*=" waitingScreen--"],
   #reconnect-loader
 ) {
-  background: var(--aclg-glass-bg) !important;
-  border: 1px solid var(--aclg-glass-border) !important;
+  background: var(--aclg-surface-bg) !important;
+  border: 1px solid var(--aclg-surface-border) !important;
   border-radius: 24px !important;
   box-shadow: var(--aclg-shadow) !important;
-  backdrop-filter: blur(var(--aclg-glass-blur)) saturate(1.45);
+  backdrop-filter: blur(var(--aclg-surface-blur)) saturate(1.45);
   color: var(--aclg-ink) !important;
   padding: 24px !important;
 }
@@ -1053,7 +1206,7 @@ html[data-aclg-active="true"] :is([class^="progressBarContainer--"], [class*=" p
 /* Connect Central & Login & Coral Launcher */
 html[data-aclg-active="true"] #globalnav,
 html[data-aclg-active="true"] #banner {
-  background: var(--aclg-glass-bg) !important;
+  background: var(--aclg-surface-bg) !important;
   border-bottom: 1px solid var(--aclg-line) !important;
   color: var(--aclg-ink) !important;
 }
@@ -1077,7 +1230,7 @@ html[data-aclg-active="true"] .coral3-Button--primary {
    9. Performance, Reduced Motion & Transparency Fallbacks
    ========================================================================== */
 
-html[data-aclg-active="true"][data-aclg-glass-fallback="true"] :is(
+html[data-aclg-active="true"][data-aclg-solid-panels="true"] :is(
   [class^="actionBar--"],
   [class*=" actionBar--"],
   [class^="layoutBar--"],

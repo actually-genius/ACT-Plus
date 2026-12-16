@@ -9,8 +9,8 @@ export const EXCLUDED_THEME_IDS = ["plum", "plum-dark", "midnight", "blood-noir"
 export const DEFAULT_SETTINGS: ExtensionSettings = {
   globalEnabled: true,
   boardMode: "match-theme",
-  liquidGlassEnabled: true,
-  glassIntensity: "balanced",
+  translucentPanels: true,
+  blurIntensity: "balanced",
   animationsEnabled: true,
   performanceMode: false,
   reducedMotion: false,

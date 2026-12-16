@@ -127,8 +127,8 @@ html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
 /* Whiteboard toolbars & color pickers */
 html[data-aclg-active="true"][data-aclg-board-mode="match-theme"]
   :is([class^="colorPicker--"], [class*=" colorPicker--"], [class^="colorPickerTable--"], [class*=" colorPickerTable--"]) {
-  background: var(--aclg-glass-bg) !important;
-  border: 1px solid var(--aclg-glass-border) !important;
+  background: var(--aclg-surface-bg) !important;
+  border: 1px solid var(--aclg-surface-border) !important;
   border-radius: 14px !important;
   box-shadow: var(--aclg-shadow) !important;
   color: var(--aclg-ink) !important;

@@ -401,30 +401,44 @@
           <div class="podContent--test1">
             <div id="attendeePodContainerDiv" class="attendee---test1">
               <div id="attendeeVirtualGrid" class="ReactVirtualized__Grid">
-                <div class="customAccordionHeader--test1">Hosts (1)</div>
-                <div class="attendeeItemContainer1--test1 attendeeItem--test1">
-                  <span id="attendeeItemUserNameSpan-1" class="attendeeUserName--test1" style="border-bottom: 1px solid #999999;" aria-label="Sara Ahmadi (You)">
-                    Sara Ahmadi (You)
-                  </span>
-                </div>
-                <div class="customAccordionHeader--test1">Participants (1)</div>
-                <div class="attendeeItemContainer2--test1 attendeeItem--test1">
-                  <span class="attendeeUserName--test1">Ali Rezaei</span>
-                  <span class="UsRaiseHandAttendeePod18Cls-1" title="Raised Hand">
-                    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                      <path d="M7 2v10" stroke="currentColor" />
-                    </svg>
-                  </span>
-                  <span class="UsAgreeAttendeePod18Cls-1" title="Agree">
-                    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                      <path d="M2 7l3 3 7-7" stroke="currentColor" fill="none" />
-                    </svg>
-                  </span>
-                  <span class="UsStepAwayAttendeePod18Cls-1" title="Step Away">
-                    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                      <circle cx="7" cy="7" r="4" stroke="currentColor" fill="none" />
-                    </svg>
-                  </span>
+                <div class="ReactVirtualized__Grid__innerScrollContainer" style="position: relative; width: 100%; height: 600px;">
+                  <div class="customAccordionHeader--test1" style="position: absolute; top: 0px; left: 0px; width: 100%; height: 31px;">
+                    <div class="headerContainer--test1">Hosts (1)</div>
+                  </div>
+                  <div class="attendeeItemContainer1--test1 attendeeItem--test1" style="position: absolute; top: 31px; left: 0px; width: 100%; height: 31px;">
+                    <div class="attendeeItemContainer2--test1 attendeeItem--test1">
+                      <div id="attendeeItemDiv-1" class="attendeeItem--test1" style="width: 100%; height: 100%;">
+                        <span id="attendeeItemUserNameSpan-1" class="attendeeUserName--test1" style="border-bottom: 1px solid #999999;" aria-label="Sara Ahmadi (You)">
+                          Sara Ahmadi (You)
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="customAccordionHeader--test1" style="position: absolute; top: 62px; left: 0px; width: 100%; height: 31px;">
+                    <div class="headerContainer--test1">Participants (1)</div>
+                  </div>
+                  <div class="attendeeItemContainer1--test1 attendeeItem--test1" style="position: absolute; top: 93px; left: 0px; width: 100%; height: 31px;">
+                    <div class="attendeeItemContainer2TopBottomBorder--test1 attendeeItem--test1" style="background-color: rgb(255, 255, 255);">
+                      <div id="attendeeItemDiv-2" class="attendeeItem--test1" style="width: 100%; height: 100%;">
+                        <span id="attendeeItemUserNameSpan-2" class="attendeeUserName--test1">Ali Rezaei</span>
+                        <span class="UsRaiseHandAttendeePod18Cls-1" title="Raised Hand">
+                          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                            <path d="M7 2v10" stroke="currentColor" />
+                          </svg>
+                        </span>
+                        <span class="UsAgreeAttendeePod18Cls-1" title="Agree">
+                          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                            <path d="M2 7l3 3 7-7" stroke="currentColor" fill="none" />
+                          </svg>
+                        </span>
+                        <span class="UsStepAwayAttendeePod18Cls-1" title="Step Away">
+                          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                            <circle cx="7" cy="7" r="4" stroke="currentColor" fill="none" />
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -510,8 +524,8 @@
               </div>
             </div>
 
-            <div id="chatWhoIsTypingAreaContainer" class="chatWhoIsTypingAreaContainer--test1" style="background: rgb(255, 255, 255);">
-              <div class="chatWhoIsTypingArea--test1"></div>
+            <div id="chatWhoIsTypingAreaContainer" class="chatWhoIsTypingAreaContainer--test1" style="position: absolute; bottom: 0; background: rgb(255, 255, 255);">
+              <div class="chatWhoIsTypingArea--test1">Ali is typing...</div>
             </div>
 
             <div class="chatComposeArea--test1">

@@ -132,16 +132,16 @@ describe("Extension Storage & Per-Origin Isolation", () => {
     await setOriginTheme("https://connect.example.com", "grove", true);
     const updated = await updateSettings({
       boardMode: "inverted",
-      glassIntensity: "vivid",
+      blurIntensity: "vivid",
       performanceMode: true,
       globalEnabled: false,
     });
 
     expect(updated.settings.boardMode).toBe("inverted");
-    expect(updated.settings.glassIntensity).toBe("vivid");
+    expect(updated.settings.blurIntensity).toBe("vivid");
     expect(updated.settings.performanceMode).toBe(true);
     expect(updated.settings.globalEnabled).toBe(false);
-    expect(updated.settings.liquidGlassEnabled).toBe(DEFAULT_SETTINGS.liquidGlassEnabled);
+    expect(updated.settings.translucentPanels).toBe(DEFAULT_SETTINGS.translucentPanels);
 
     const reset = await resetAllState();
     expect(reset.originConfigs).toEqual({});
@@ -190,7 +190,7 @@ describe("Extension Storage & Per-Origin Isolation", () => {
         },
         settings: {
           boardMode: "corrupted-mode",
-          glassIntensity: "extreme",
+          blurIntensity: "extreme",
           performanceMode: "yes",
         },
       },
@@ -207,7 +207,7 @@ describe("Extension Storage & Per-Origin Isolation", () => {
     expect(state.originConfigs["https://broken.example.edu"].enabled).toBe(false);
 
     expect(state.settings.boardMode).toBe(DEFAULT_SETTINGS.boardMode);
-    expect(state.settings.glassIntensity).toBe(DEFAULT_SETTINGS.glassIntensity);
+    expect(state.settings.blurIntensity).toBe(DEFAULT_SETTINGS.blurIntensity);
     expect(state.settings.performanceMode).toBe(DEFAULT_SETTINGS.performanceMode);
 
     // Also verify setOriginTheme refuses excluded IDs

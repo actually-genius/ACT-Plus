@@ -9,7 +9,7 @@ import {
   THEME_TOKENS,
   THEMES,
 } from "@/shared/themes";
-import type { ConcreteThemeId, GlassIntensity, ThemeFamily } from "@/shared/types";
+import type { BlurIntensity, ConcreteThemeId, ThemeFamily } from "@/shared/types";
 
 const EXPECTED_CONCRETE_THEMES: ConcreteThemeId[] = [
   "purple-dark",
@@ -72,9 +72,9 @@ describe("ACT+ Theme Registry & Token System", () => {
     expect(sanitizeThemeId("unknown")).toBe(DEFAULT_THEME);
   });
 
-  it("generates complete CSS variables for all 12 concrete themes across all glass intensities", () => {
-    const intensities: GlassIntensity[] = ["subtle", "balanced", "vivid"];
-    const expectedBlur: Record<GlassIntensity, string> = {
+  it("generates complete CSS variables for all 12 concrete themes across all blur intensities", () => {
+    const intensities: BlurIntensity[] = ["subtle", "balanced", "vivid"];
+    const expectedBlur: Record<BlurIntensity, string> = {
       subtle: "14px",
       balanced: "22px",
       vivid: "30px",
@@ -95,12 +95,12 @@ describe("ACT+ Theme Registry & Token System", () => {
       "--aclg-negative",
       "--aclg-tick-seen",
       "--aclg-shadow",
-      "--aclg-glass-bg",
-      "--aclg-glass-bg-elevated",
-      "--aclg-glass-border",
-      "--aclg-glass-blur",
-      "--aclg-glass-specular-top",
-      "--aclg-glass-specular-bottom",
+      "--aclg-surface-bg",
+      "--aclg-surface-bg-elevated",
+      "--aclg-surface-border",
+      "--aclg-surface-blur",
+      "--aclg-surface-highlight-top",
+      "--aclg-surface-highlight-bottom",
       "--aclg-msg-accent-bg",
       "--aclg-msg-accent-fg",
       "--aclg-msg-accent-fg-muted",
@@ -122,7 +122,7 @@ describe("ACT+ Theme Registry & Token System", () => {
     ];
 
     for (const themeId of EXPECTED_CONCRETE_THEMES) {
-      const varsByIntensity: Record<GlassIntensity, Record<string, string>> = {
+      const varsByIntensity: Record<BlurIntensity, Record<string, string>> = {
         subtle: getThemeCssVariables(themeId, "subtle"),
         balanced: getThemeCssVariables(themeId, "balanced"),
         vivid: getThemeCssVariables(themeId, "vivid"),
@@ -133,16 +133,16 @@ describe("ACT+ Theme Registry & Token System", () => {
         for (const key of requiredVars) {
           expect(vars[key]).toBeTruthy();
         }
-        expect(vars["--aclg-glass-blur"]).toBe(expectedBlur[intensity]);
-        expect(vars["--aclg-glass-bg"]).toContain("color-mix(in srgb,");
+        expect(vars["--aclg-surface-blur"]).toBe(expectedBlur[intensity]);
+        expect(vars["--aclg-surface-bg"]).toContain("color-mix(in srgb,");
       }
 
-      // Intensities produce distinct glass translucency values
-      expect(varsByIntensity.subtle["--aclg-glass-bg"]).not.toBe(
-        varsByIntensity.vivid["--aclg-glass-bg"]
+      // Intensities produce distinct surface translucency values
+      expect(varsByIntensity.subtle["--aclg-surface-bg"]).not.toBe(
+        varsByIntensity.vivid["--aclg-surface-bg"]
       );
-      expect(varsByIntensity.balanced["--aclg-glass-bg"]).not.toBe(
-        varsByIntensity.vivid["--aclg-glass-bg"]
+      expect(varsByIntensity.balanced["--aclg-surface-bg"]).not.toBe(
+        varsByIntensity.vivid["--aclg-surface-bg"]
       );
     }
   });

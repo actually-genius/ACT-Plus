@@ -11,8 +11,8 @@ import { buildVazirmatnFontCss } from "@/typography/rtl-detector";
 const FONT_STYLE_ID = "aclg-font-faces";
 const DATA_ATTR_REDUCED_MOTION = "data-aclg-reduced-motion";
 const DATA_ATTR_PERF_MODE = "data-aclg-perf-mode";
-const DATA_ATTR_GLASS_FALLBACK = "data-aclg-glass-fallback";
-const DATA_ATTR_GLASS_INTENSITY = "data-aclg-glass-intensity";
+const DATA_ATTR_SOLID_PANELS = "data-aclg-solid-panels";
+const DATA_ATTR_BLUR_INTENSITY = "data-aclg-blur-intensity";
 const DATA_ATTR_ORIG_SPECTRUM = "data-aclg-orig-spectrum";
 
 const SPECTRUM_SCHEME_CLASSES = [
@@ -106,13 +106,13 @@ export function applyThemeToDocument(
   ensureFontStyleElement(doc);
 
   const tokens = THEME_TOKENS[concreteThemeId];
-  const cssVars = getThemeCssVariables(concreteThemeId, settings.glassIntensity);
+  const cssVars = getThemeCssVariables(concreteThemeId, settings.blurIntensity);
 
   const isReducedMotion = Boolean(
     settings.reducedMotion || !settings.animationsEnabled
   );
-  const isGlassFallback = Boolean(
-    settings.transparencyFallback || !settings.liquidGlassEnabled
+  const isSolidPanels = Boolean(
+    settings.transparencyFallback || !settings.translucentPanels
   );
 
   root.setAttribute(DATA_ATTR_ACTIVE, "true");
@@ -120,8 +120,8 @@ export function applyThemeToDocument(
   root.setAttribute(DATA_ATTR_MODE, tokens.colorScheme);
   root.setAttribute(DATA_ATTR_REDUCED_MOTION, String(isReducedMotion));
   root.setAttribute(DATA_ATTR_PERF_MODE, String(Boolean(settings.performanceMode)));
-  root.setAttribute(DATA_ATTR_GLASS_FALLBACK, String(isGlassFallback));
-  root.setAttribute(DATA_ATTR_GLASS_INTENSITY, settings.glassIntensity);
+  root.setAttribute(DATA_ATTR_SOLID_PANELS, String(isSolidPanels));
+  root.setAttribute(DATA_ATTR_BLUR_INTENSITY, settings.blurIntensity);
 
   root.removeAttribute(DATA_ATTR_GLITCH);
 
@@ -175,8 +175,8 @@ export function removeThemeFromDocument(doc: Document): void {
     root.removeAttribute(DATA_ATTR_GLITCH);
     root.removeAttribute(DATA_ATTR_REDUCED_MOTION);
     root.removeAttribute(DATA_ATTR_PERF_MODE);
-    root.removeAttribute(DATA_ATTR_GLASS_FALLBACK);
-    root.removeAttribute(DATA_ATTR_GLASS_INTENSITY);
+    root.removeAttribute(DATA_ATTR_SOLID_PANELS);
+    root.removeAttribute(DATA_ATTR_BLUR_INTENSITY);
   }
 
   restoreSpectrumContainerClasses(doc);

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ACT+ (Adobe Connect Theme Plus)",
-  "version": "1.0.0",
-  "description": "Transforms Adobe Connect into a polished iOS 26 Liquid Glass experience with ACT+ themes, clean chat, whiteboard modes, and local Vazirmatn typography.",
+  "version": "2.0.0",
+  "description": "Transforms Adobe Connect into a clean, modern themed experience with ACT+ palettes, streamlined chat, whiteboard modes, and local Vazirmatn typography.",
   "browser_specific_settings": {
     "gecko": {
       "id": "act-plus@adobe-connect.local",

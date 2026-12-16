@@ -9,7 +9,6 @@ function isExtensionOwnedNode(node: Element): boolean {
   if (
     node.id === SHADOW_HOST_ID ||
     node.id === "aclg-font-faces" ||
-    node.tagName.toLowerCase() === "gl-fx" ||
     node.classList.contains("aclg-icon")
   ) {
     return true;
@@ -21,7 +20,7 @@ function isExtensionOwnedNode(node: Element): boolean {
     }
   }
 
-  if (node.closest(`#${SHADOW_HOST_ID}, gl-fx`)) {
+  if (node.closest(`#${SHADOW_HOST_ID}`)) {
     return true;
   }
 

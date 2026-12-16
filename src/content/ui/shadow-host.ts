@@ -3,11 +3,9 @@ import React from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { SHADOW_HOST_ID } from "../../shared/constants";
 import type { ThemeFamily, ThemeId } from "../../shared/types";
-import { ensureGlassDocumentStyles } from "../../glass/engine";
 import { buildVazirmatnFontCss } from "../../typography/rtl-detector";
 import { OnboardingModal } from "./onboarding-modal";
 import shadowUiCss from "./shadow-ui.css?inline";
-import glassStylesCss from "../../glass/glass-styles.css?inline";
 
 let hostElement: HTMLDivElement | null = null;
 let reactRoot: Root | null = null;
@@ -25,8 +23,6 @@ function resolveExtensionUrl(path: string): string {
 }
 
 function injectShadowStyles(shadowRoot: ShadowRoot, doc: Document): void {
-  ensureGlassDocumentStyles(shadowRoot);
-
   const fontCss = buildVazirmatnFontCss(resolveExtensionUrl);
 
   // Firefox resolves Shadow DOM @font-face reliably when registered in the owner document too
@@ -41,16 +37,11 @@ function injectShadowStyles(shadowRoot: ShadowRoot, doc: Document): void {
   fontStyle.setAttribute("data-aclg-shadow-style", "fonts");
   fontStyle.textContent = fontCss;
 
-  const glassStyle = doc.createElement("style");
-  glassStyle.setAttribute("data-aclg-shadow-style", "glass");
-  glassStyle.textContent = glassStylesCss;
-
   const uiStyle = doc.createElement("style");
   uiStyle.setAttribute("data-aclg-shadow-style", "ui");
   uiStyle.textContent = shadowUiCss;
 
   shadowRoot.appendChild(fontStyle);
-  shadowRoot.appendChild(glassStyle);
   shadowRoot.appendChild(uiStyle);
 }
 

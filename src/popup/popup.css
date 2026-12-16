@@ -47,8 +47,8 @@
   --aclg-on-accent: #ffffff;
   --aclg-positive: #34d399;
   --aclg-negative: #f87171;
-  --aclg-glass-bg: rgba(18, 11, 34, 0.72);
-  --aclg-glass-border: rgba(168, 85, 247, 0.25);
+  --aclg-surface-bg: rgba(18, 11, 34, 0.72);
+  --aclg-surface-border: rgba(168, 85, 247, 0.25);
   --aclg-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
 }
 
@@ -80,16 +80,10 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--aclg-canvas);
-}
-
-.aclg-ambient-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
+  background:
+    radial-gradient(circle at 22% 14%, color-mix(in srgb, var(--aclg-accent) 26%, transparent), transparent 62%),
+    radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--aclg-accent-strong) 20%, transparent), transparent 60%),
+    var(--aclg-canvas);
 }
 
 .aclg-popup-shell {
@@ -103,13 +97,20 @@ body {
   overflow-y: auto;
 }
 
-.aclg-glass-card {
+.aclg-surface-card {
   position: relative;
   border-radius: 20px;
   padding: 12px 14px;
-  border: 1px solid var(--aclg-glass-border);
-  background: color-mix(in srgb, var(--aclg-paper) 64%, transparent);
+  border: 1px solid var(--aclg-surface-border);
+  background: var(--aclg-surface-bg, color-mix(in srgb, var(--aclg-paper) 72%, transparent));
+  backdrop-filter: blur(var(--aclg-surface-blur, 20px)) saturate(1.4);
   box-shadow: var(--aclg-shadow);
+}
+
+.aclg-popup-scene[data-solid-panels="true"] .aclg-surface-card,
+.aclg-popup-scene[data-solid-panels="true"] .aclg-footer-btn {
+  backdrop-filter: none;
+  background: var(--aclg-paper-raised);
 }
 
 .aclg-header-top {
@@ -452,7 +453,7 @@ body {
   justify-content: space-between;
   padding: 11px 14px;
   border-radius: 16px;
-  border: 1px solid var(--aclg-glass-border);
+  border: 1px solid var(--aclg-surface-border);
   background: color-mix(in srgb, var(--aclg-paper-raised) 74%, transparent);
   color: var(--aclg-ink);
   font-family: inherit;

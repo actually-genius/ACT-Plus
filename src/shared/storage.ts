@@ -6,9 +6,9 @@ import {
 } from "./constants";
 import { getThemeFamily, sanitizeThemeId } from "./themes";
 import type {
+  BlurIntensity,
   BoardMode,
   ExtensionSettings,
-  GlassIntensity,
   OriginConfig,
   StoredState,
   ThemeFamily,
@@ -16,7 +16,7 @@ import type {
 } from "./types";
 
 const VALID_BOARD_MODES: readonly BoardMode[] = ["original", "inverted", "match-theme"];
-const VALID_GLASS_INTENSITIES: readonly GlassIntensity[] = ["subtle", "balanced", "vivid"];
+const VALID_BLUR_INTENSITIES: readonly BlurIntensity[] = ["subtle", "balanced", "vivid"];
 const VALID_FAMILIES: readonly ThemeFamily[] = ["purple", "ember", "ocean", "grove", "citrus", "boring"];
 
 let memoryState: StoredState = createInitialState();
@@ -64,15 +64,15 @@ function sanitizeSettings(raw: unknown): ExtensionSettings {
       typeof input.boardMode === "string" && (VALID_BOARD_MODES as readonly string[]).includes(input.boardMode)
         ? (input.boardMode as BoardMode)
         : DEFAULT_SETTINGS.boardMode,
-    liquidGlassEnabled:
-      typeof input.liquidGlassEnabled === "boolean"
-        ? input.liquidGlassEnabled
-        : DEFAULT_SETTINGS.liquidGlassEnabled,
-    glassIntensity:
-      typeof input.glassIntensity === "string" &&
-      (VALID_GLASS_INTENSITIES as readonly string[]).includes(input.glassIntensity)
-        ? (input.glassIntensity as GlassIntensity)
-        : DEFAULT_SETTINGS.glassIntensity,
+    translucentPanels:
+      typeof input.translucentPanels === "boolean"
+        ? input.translucentPanels
+        : DEFAULT_SETTINGS.translucentPanels,
+    blurIntensity:
+      typeof input.blurIntensity === "string" &&
+      (VALID_BLUR_INTENSITIES as readonly string[]).includes(input.blurIntensity)
+        ? (input.blurIntensity as BlurIntensity)
+        : DEFAULT_SETTINGS.blurIntensity,
     animationsEnabled:
       typeof input.animationsEnabled === "boolean" ? input.animationsEnabled : DEFAULT_SETTINGS.animationsEnabled,
     performanceMode:

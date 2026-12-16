@@ -1,4 +1,3 @@
-import "../glass/glass-styles.css";
 import "./redesign/layout.css";
 import "./redesign/chat.css";
 import "./redesign/whiteboard.css";
@@ -27,7 +26,6 @@ import type {
 } from "@/shared/types";
 import { applyBidiTypography, clearBidiTypography } from "@/typography/rtl-detector";
 import { classifyFrame } from "./detector";
-import { syncGlassSurfaces, teardownGlassSurfaces } from "./glass-surfaces";
 import { createDomObserver, type DomObserverController } from "./observer";
 import { enhanceChatPod, restoreChatPod } from "./redesign/chat-enhancer";
 import { enhanceIcons, restoreIcons } from "./redesign/icon-replacer";
@@ -116,14 +114,11 @@ function applyAllEnhancements(
   } else {
     applyBidiToExtraRegions(doc);
   }
-
-  syncGlassSurfaces(doc, concreteThemeId, effectiveSettings);
 }
 
 function restoreOriginalInterface(doc: Document, observer: DomObserverController): void {
   observer.stop();
   hideOnboardingModal();
-  teardownGlassSurfaces();
   restoreWorkspaceLayout(doc);
   restoreWhiteboard(doc);
   restoreRoomLogo(doc);
@@ -305,7 +300,6 @@ async function bootForContext(context: PageContextInfo): Promise<void> {
         syncRoomLogo(document, effectiveSettings.replaceRoomLogo);
         applyWhiteboardMode(document, effectiveSettings.boardMode, concrete);
       }
-      syncGlassSurfaces(document, concrete, effectiveSettings);
     }),
     autoTimer: null,
     unsubscribeStorage: null,
@@ -375,7 +369,6 @@ async function bootForContext(context: PageContextInfo): Promise<void> {
       }
       runtime.observer.stop();
       runtime.unsubscribeStorage?.();
-      teardownGlassSurfaces();
     },
     { once: true }
   );

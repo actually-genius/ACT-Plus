@@ -1,6 +1,12 @@
+import { createLucideIcon } from "@/shared/icons";
+
 const DATA_ATTR_ORIG_STYLE = "data-aclg-orig-pod-style";
 const DATA_ATTR_MANAGED = "data-aclg-workspace-managed";
+const DATA_ATTR_ATTENDEES_COLLAPSED = "data-aclg-attendees-collapsed";
+const DATA_ATTR_ATTENDEES_POPOVER = "data-aclg-attendees-popover";
+const DATA_ATTR_CHAT_EXPANDED = "data-aclg-chat-expanded";
 const RESIZER_CLASS = "aclg-workspace-resizer";
+const ATTENDEES_BTN_CLASS = "aclg-attendees-toggle-btn";
 const STORAGE_WIDTH_PREFIX = "aclg:chat-width:";
 
 const DEFAULT_SIDE_WIDTH = 316;
@@ -11,6 +17,8 @@ const PANEL_GAP = 8;
 
 let activeSideWidth: number | null = null;
 let dragCleanup: (() => void) | null = null;
+let attendeesOpen = false;
+let escapeCleanup: (() => void) | null = null;
 
 function loadSavedWidth(origin: string): number {
   if (activeSideWidth !== null) return activeSideWidth;
@@ -38,29 +46,41 @@ function persistWidth(origin: string, width: number): void {
   }
 }
 
-function getAllVisiblePods(doc: Document): HTMLElement[] {
+function getAllPods(doc: Document): HTMLElement[] {
   const pods = Array.from(
     doc.querySelectorAll<HTMLElement>('[id^="connectPod"], [class^="pod--"], [class*=" pod--"]')
   );
-  const unique = Array.from(new Set(pods));
-  return unique.filter((pod) => {
-    if (!pod.isConnected) return false;
-    const style = doc.defaultView?.getComputedStyle(pod);
-    if (!style || style.display === "none" || style.visibility === "hidden") return false;
-    const rect = pod.getBoundingClientRect();
-    return rect.width > 40 && rect.height > 40;
-  });
+  return Array.from(new Set(pods)).filter((pod) => pod.isConnected);
+}
+
+function isNaturallyVisiblePod(doc: Document, pod: HTMLElement): boolean {
+  if (
+    pod.hasAttribute(DATA_ATTR_ATTENDEES_COLLAPSED) ||
+    pod.hasAttribute(DATA_ATTR_ATTENDEES_POPOVER)
+  ) {
+    return true;
+  }
+  const style = doc.defaultView?.getComputedStyle(pod);
+  if (!style || style.display === "none" || style.visibility === "hidden") return false;
+  const rect = pod.getBoundingClientRect();
+  return rect.width > 40 && rect.height > 40;
 }
 
 function isPodFullscreen(pod: HTMLElement): boolean {
   if (pod.className && /fullContent--/i.test(pod.className)) return true;
+  if (
+    pod.hasAttribute(DATA_ATTR_MANAGED) ||
+    pod.hasAttribute(DATA_ATTR_CHAT_EXPANDED) ||
+    pod.hasAttribute(DATA_ATTR_ATTENDEES_POPOVER)
+  ) {
+    return false;
+  }
   const w = pod.style.width ?? "";
   const h = pod.style.height ?? "";
   return w.includes("100%") && h.includes("100%") && pod.style.left === "0%";
 }
 
 function findPrimaryAndSidePods(
-  doc: Document,
   pods: HTMLElement[],
   stageWidth: number
 ): { primaryPod: HTMLElement; sidePod: HTMLElement; sideOnRight: boolean } | null {
@@ -76,17 +96,10 @@ function findPrimaryAndSidePods(
   const ra = a.getBoundingClientRect();
   const rb = b.getBoundingClientRect();
 
-  // Confirm pods are side-by-side (substantial vertical overlap)
-  const overlapY = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
-  const minHeight = Math.min(ra.height, rb.height);
-  if (overlapY < minHeight * 0.7) {
-    return null;
-  }
-
   const aIsShare = Boolean(a.querySelector('[class*="shareContent--"], [class*="whiteboardWrapper--"]'));
   const bIsShare = Boolean(b.querySelector('[class*="shareContent--"], [class*="whiteboardWrapper--"]'));
-  const aIsSideChat = Boolean(a.querySelector('#chatPod, [class*="chatPod--"], #attendeePodContainerDiv'));
-  const bIsSideChat = Boolean(b.querySelector('#chatPod, [class*="chatPod--"], #attendeePodContainerDiv'));
+  const aIsSideChat = Boolean(a.querySelector('#chatPod, [class*="chatPod--"]'));
+  const bIsSideChat = Boolean(b.querySelector('#chatPod, [class*="chatPod--"]'));
 
   let primaryPod: HTMLElement | null = null;
   let sidePod: HTMLElement | null = null;
@@ -97,10 +110,10 @@ function findPrimaryAndSidePods(
   } else if (bIsShare && aIsSideChat) {
     primaryPod = b;
     sidePod = a;
-  } else if (aIsSideChat && ra.width < stageWidth * 0.3 && rb.width > stageWidth * 0.55) {
+  } else if (aIsSideChat && ra.width < stageWidth * 0.35 && rb.width > stageWidth * 0.5) {
     primaryPod = b;
     sidePod = a;
-  } else if (bIsSideChat && rb.width < stageWidth * 0.3 && ra.width > stageWidth * 0.55) {
+  } else if (bIsSideChat && rb.width < stageWidth * 0.35 && ra.width > stageWidth * 0.5) {
     primaryPod = a;
     sidePod = b;
   }
@@ -123,6 +136,22 @@ function ensureOrigStyleSaved(pod: HTMLElement): void {
   pod.setAttribute(DATA_ATTR_MANAGED, "true");
 }
 
+function restorePodOrigStyle(pod: HTMLElement): void {
+  const orig = pod.getAttribute(DATA_ATTR_ORIG_STYLE);
+  if (orig !== null) {
+    if (orig) {
+      pod.setAttribute("style", orig);
+    } else {
+      pod.removeAttribute("style");
+    }
+    pod.removeAttribute(DATA_ATTR_ORIG_STYLE);
+  }
+  pod.removeAttribute(DATA_ATTR_MANAGED);
+  pod.removeAttribute(DATA_ATTR_ATTENDEES_COLLAPSED);
+  pod.removeAttribute(DATA_ATTR_ATTENDEES_POPOVER);
+  pod.removeAttribute(DATA_ATTR_CHAT_EXPANDED);
+}
+
 function applySplitGeometry(
   primaryPod: HTMLElement,
   sidePod: HTMLElement,
@@ -143,6 +172,8 @@ function applySplitGeometry(
   sidePod.style.top = `${WORKSPACE_PADDING}px`;
   sidePod.style.height = fullHeightExpr;
   sidePod.style.width = `${clamped}px`;
+  sidePod.style.setProperty("z-index", "2", "important");
+  sidePod.setAttribute(DATA_ATTR_CHAT_EXPANDED, "true");
 
   if (sideOnRight) {
     primaryPod.style.left = `${WORKSPACE_PADDING}px`;
@@ -210,7 +241,6 @@ function mountResizerHandle(
       doc.removeEventListener("pointerup", onUp);
       const finalWidth = Math.round(sidePod.getBoundingClientRect().width);
       persistWidth(origin, finalWidth);
-      // Notify Adobe Connect stage listeners so canvas/SVG resizers recompute cleanly
       doc.defaultView?.dispatchEvent(new Event("resize"));
     };
 
@@ -234,57 +264,202 @@ function mountResizerHandle(
   };
 }
 
-export function syncWorkspaceLayout(doc: Document, origin: string): void {
-  const pods = getAllVisiblePods(doc);
-  if (pods.length === 0) return;
+function resolveAttendeesLabel(attendeePod: HTMLElement): string {
+  const titleText = attendeePod
+    .querySelector<HTMLElement>('[class^="podTitle--"], [class*=" podTitle--"]')
+    ?.textContent?.trim();
+  if (titleText && /attendee/i.test(titleText)) {
+    return titleText;
+  }
+  const count = attendeePod.querySelectorAll(
+    '[id^="attendeeItemUserNameSpan-"], [class^="attendeeUserName--"], [class*=" attendeeUserName--"]'
+  ).length;
+  return count > 0 ? `Attendees (${count})` : "Attendees";
+}
 
-  const stageParent = pods[0].parentElement;
+function resolveAttendeesButtonHost(doc: Document, chatPod: HTMLElement | null): HTMLElement | null {
+  const rightPane = doc.querySelector<HTMLElement>(
+    '[class^="actionBar--"] [class^="rightPane--"], [class*=" actionBar--"] [class*=" rightPane--"]'
+  );
+  if (rightPane) return rightPane;
+
+  const actionBar = doc.querySelector<HTMLElement>('[class^="actionBar--"], [class*=" actionBar--"]');
+  if (actionBar) return actionBar;
+
+  if (chatPod) {
+    const controls = chatPod.querySelector<HTMLElement>(
+      '[class^="podControls--"], [class*=" podControls--"]'
+    );
+    if (controls) return controls;
+  }
+
+  return null;
+}
+
+function syncAttendeesToggleButton(
+  doc: Document,
+  attendeePod: HTMLElement,
+  chatPod: HTMLElement | null,
+  origin: string
+): void {
+  const host = resolveAttendeesButtonHost(doc, chatPod);
+  if (!host) return;
+
+  let btn = doc.querySelector<HTMLButtonElement>(`.${ATTENDEES_BTN_CLASS}`);
+  if (!btn) {
+    btn = doc.createElement("button");
+    btn.type = "button";
+    btn.className = ATTENDEES_BTN_CLASS;
+    btn.appendChild(createLucideIcon("users", { size: 17, strokeWidth: 2 }));
+
+    btn.addEventListener("click", () => {
+      attendeesOpen = !attendeesOpen;
+      syncWorkspaceLayout(doc, origin);
+    });
+  }
+
+  const label = resolveAttendeesLabel(attendeePod);
+  btn.setAttribute("aria-label", label);
+  btn.setAttribute("aria-pressed", String(attendeesOpen));
+  btn.setAttribute("data-aclg-open", String(attendeesOpen));
+  btn.title = attendeesOpen ? `Hide ${label}` : `Show ${label}`;
+
+  if (!host.contains(btn)) {
+    host.appendChild(btn);
+  }
+
+  if (escapeCleanup) {
+    escapeCleanup();
+    escapeCleanup = null;
+  }
+
+  if (attendeesOpen) {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && attendeesOpen) {
+        attendeesOpen = false;
+        syncWorkspaceLayout(doc, origin);
+      }
+    };
+    doc.addEventListener("keydown", onKeyDown);
+    escapeCleanup = () => doc.removeEventListener("keydown", onKeyDown);
+  }
+}
+
+export function syncWorkspaceLayout(doc: Document, origin: string): void {
+  const allPods = getAllPods(doc);
+  if (allPods.length === 0) return;
+
+  for (const pod of allPods) {
+    if (isPodFullscreen(pod)) {
+      restoreWorkspaceLayout(doc, { preserveAttendeesState: true });
+      return;
+    }
+  }
+
+  const activePods = allPods.filter((pod) => isNaturallyVisiblePod(doc, pod));
+  if (activePods.length === 0) return;
+
+  const attendeePod =
+    activePods.find(
+      (pod) =>
+        Boolean(
+          pod.querySelector(
+            '#attendeePodContainerDiv, [class^="attendee---"], [class*=" attendee---"]'
+          )
+        ) && !pod.querySelector('#chatPod, [class^="chatPod--"], [class*=" chatPod--"]')
+    ) ?? null;
+
+  const chatPod =
+    activePods.find((pod) =>
+      Boolean(pod.querySelector('#chatPod, [class^="chatPod--"], [class*=" chatPod--"]'))
+    ) ?? null;
+
+  if (attendeePod) {
+    ensureOrigStyleSaved(attendeePod);
+    syncAttendeesToggleButton(doc, attendeePod, chatPod, origin);
+
+    if (attendeesOpen) {
+      attendeePod.removeAttribute(DATA_ATTR_ATTENDEES_COLLAPSED);
+      attendeePod.setAttribute(DATA_ATTR_ATTENDEES_POPOVER, "true");
+      attendeePod.style.setProperty("z-index", "9500", "important");
+    } else {
+      attendeePod.removeAttribute(DATA_ATTR_ATTENDEES_POPOVER);
+      attendeePod.setAttribute(DATA_ATTR_ATTENDEES_COLLAPSED, "true");
+    }
+  }
+
+  // Remaining layout pods excluding the toggled attendees drawer/collapsed pod
+  const layoutPods = attendeePod
+    ? activePods.filter((pod) => pod !== attendeePod)
+    : activePods;
+
+  if (layoutPods.length === 0) return;
+  const stageParent = layoutPods[0].parentElement;
   if (!stageParent) return;
 
-  const stageWidth = stageParent.getBoundingClientRect().width || doc.defaultView?.innerWidth || 0;
-  const split = findPrimaryAndSidePods(doc, pods, stageWidth);
+  const stageWidth =
+    stageParent.getBoundingClientRect().width || doc.defaultView?.innerWidth || 0;
+  const split = findPrimaryAndSidePods(layoutPods, stageWidth);
 
-  if (!split) {
-    // Yield back to Adobe Connect when fullscreen or non-split layout is active
-    restoreWorkspaceLayout(doc);
+  if (split) {
+    const targetWidth = loadSavedWidth(origin);
+    applySplitGeometry(split.primaryPod, split.sidePod, split.sideOnRight, targetWidth);
+    mountResizerHandle(
+      doc,
+      stageParent,
+      split.primaryPod,
+      split.sidePod,
+      split.sideOnRight,
+      origin,
+      targetWidth
+    );
     return;
   }
 
-  const targetWidth = loadSavedWidth(origin);
-  applySplitGeometry(split.primaryPod, split.sidePod, split.sideOnRight, targetWidth);
-  mountResizerHandle(
-    doc,
-    stageParent,
-    split.primaryPod,
-    split.sidePod,
-    split.sideOnRight,
-    origin,
-    targetWidth
-  );
-}
-
-export function restoreWorkspaceLayout(doc: Document): void {
+  // Fallback for 3+ pods or narrower viewports: remove resizer, still expand chatPod to full column height
   if (dragCleanup) {
     dragCleanup();
     dragCleanup = null;
   }
-
-  const resizers = doc.querySelectorAll(`.${RESIZER_CLASS}`);
-  for (const r of resizers) {
+  for (const r of doc.querySelectorAll(`.${RESIZER_CLASS}`)) {
     r.remove();
+  }
+
+  if (chatPod && attendeePod) {
+    ensureOrigStyleSaved(chatPod);
+    chatPod.style.top = `${WORKSPACE_PADDING}px`;
+    chatPod.style.height = `calc(100% - ${WORKSPACE_PADDING * 2}px)`;
+    chatPod.style.setProperty("z-index", "2", "important");
+    chatPod.setAttribute(DATA_ATTR_CHAT_EXPANDED, "true");
+  }
+}
+
+export function restoreWorkspaceLayout(
+  doc: Document,
+  opts: { preserveAttendeesState?: boolean } = {}
+): void {
+  if (!opts.preserveAttendeesState) {
+    attendeesOpen = false;
+  }
+
+  if (dragCleanup) {
+    dragCleanup();
+    dragCleanup = null;
+  }
+  if (escapeCleanup) {
+    escapeCleanup();
+    escapeCleanup = null;
+  }
+
+  for (const r of doc.querySelectorAll(`.${RESIZER_CLASS}`)) {
+    r.remove();
+  }
+  for (const btn of doc.querySelectorAll(`.${ATTENDEES_BTN_CLASS}`)) {
+    btn.remove();
   }
 
   const managed = doc.querySelectorAll<HTMLElement>(`[${DATA_ATTR_MANAGED}]`);
   for (const pod of managed) {
-    const orig = pod.getAttribute(DATA_ATTR_ORIG_STYLE);
-    if (orig !== null) {
-      if (orig) {
-        pod.setAttribute("style", orig);
-      } else {
-        pod.removeAttribute("style");
-      }
-      pod.removeAttribute(DATA_ATTR_ORIG_STYLE);
-    }
-    pod.removeAttribute(DATA_ATTR_MANAGED);
+    restorePodOrigStyle(pod);
   }
 }
